@@ -1,0 +1,27 @@
+{
+ "name": "Online Exam — Teacher",
+ "short_name": "Teacher",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f6f8f8",
+ "theme_color": "#6a4fd8",
+ "icons": [
+  {
+   "src": "../icons/teacher-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "../icons/teacher-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "lang": "bn",
+ "dir": "ltr",
+ "description": "শিক্ষকের প্যানেল: পরীক্ষা, প্রশ্ন ব্যাংক, কোর্স, Grammar বই, Student অনুমোদন ও সেটিং"
+}

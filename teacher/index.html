@@ -653,6 +653,14 @@ td.rnow-cell .rcell{outline:3px solid var(--ok)}
 .gb-body .gb-wl:nth-of-type(3n+2) .gb-wi:nth-child(even){background:#fff1e0;color:#9a4a00;border-left-color:#f08a24}
 .gb-body .gb-wl:nth-of-type(3n) .gb-wi:nth-child(odd){background:#f0ebff;color:#4b2ca8;border-left-color:#7c3aed}
 .gb-body .gb-wl:nth-of-type(3n) .gb-wi:nth-child(even){background:#e5f7fb;color:#0b5f73;border-left-color:#0f8fa3}
+.qs-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 12px}.qs-h h2{margin:0;font-size:21px}
+.home7 .exam-entry{margin-top:14px}
+.qs-g{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.qs{--a:#0f7f93;--b:#0a505e;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:0;border-radius:18px;padding:16px;min-height:124px;cursor:pointer;color:#fff;font:inherit;background:linear-gradient(140deg,var(--a),var(--b));box-shadow:0 6px 16px rgba(13,74,87,.16);transition:transform .15s}
+.qs i{font-style:normal;font-size:28px;line-height:1.2}.qs b{font-size:20px;line-height:1.3}.qs small{font-size:13px;line-height:1.4;margin-top:auto}.qs:hover{transform:translateY(-3px)}.qs:active{transform:scale(.98)}.qs:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.qs-jsc{--a:#b4530a;--b:#8a3c06}.qs-ssc{--a:#2563c9;--b:#1b3f8f}.qs-hsc{--a:#17803f;--b:#0e5a2c}.qs-admission{--a:#c23a2b;--b:#8f2419}.qs-bcs{--a:#6d43c4;--b:#472a8c}
+@media(max-width:760px){.qs-g{grid-template-columns:1fr 1fr;gap:10px}.qs{min-height:112px;padding:14px}.qs:last-child:nth-child(odd){grid-column:1/-1;min-height:84px}}
+@media(prefers-reduced-motion:reduce){.qs{transition:none}}
 </style>
 </head>
 <body>
@@ -1281,7 +1289,7 @@ const LOCK_PAGES = ['pdf', 'course', 'practice', 'qbank', 'english', 'study', 'm
 ['click', 'submit', 'change'].forEach(t => app.addEventListener(t, e => {
 if (!isLocked() || !LOCK_PAGES.includes(NAV_ON)) return;
 const el = e.target;
-if (t === 'click' && el.closest('.tab,.prtab,.sect,.subc,[data-home],[data-nav]')) return;
+if (t === 'click' && el.closest('.tab,.prtab,.sect,.subc,.qbsub,[data-home],[data-nav]')) return;
 const use = t !== 'click' || el.closest('button,a,input,textarea,select,summary,label') || getComputedStyle(el).cursor === 'pointer';
 e.preventDefault(); e.stopImmediatePropagation();
 if (use) showLock(LOCK_MSG);
@@ -1770,11 +1778,11 @@ const meCard = me.name && me.roll
 const notices = (SITE.notices || []).length ? '<div class="card notices"><h3>📢 নোটিশ বোর্ড</h3>' + SITE.notices.map(n => '<div class="nitem"><span class="small mute">' + esc(fmtTime(n.time)) + '</span><div>' + esc(n.text) + '</div></div>').join('') + '</div>' : '';
 // চলমান পরীক্ষা sits high on the page (right after the welcome card) so students see exams first
 const examsBlock = '<button class="card exam-entry" id="examsEntry"><span class="ee-ic">📝</span><span class="ee-tx"><b>চলমান পরীক্ষা</b><span class="small mute">' + exams.length + ' টি পরীক্ষা চালু আছে · দেখতে চাপো</span></span><span class="ee-go">পরীক্ষা দাও →</span></button>';
-app.innerHTML = '<div class="lift home7">' + installBar() + welcome + (me.name && me.roll ? todayCardHtml(me, exams.length) : '') + meCard + examsBlock + toolsHtml() + notices +
+app.innerHTML = '<div class="lift home7">' + installBar() + notices + (me.name && me.roll ? '' : welcome) + meCard + examsBlock + qbHomeHtml() + (me.name && me.roll ? todayCardHtml(me, exams.length) : '') + toolsHtml() +
 '<div class="sec" id="resSec"><h2>📊 আমার রেজাল্ট</h2></div><div class="card">' + (me.roll ? '<div id="lookOut"><p class="mute small">Loading…</p></div>'
 : '<p class="small mute" style="margin:0 0 12px">লিখিত উত্তর শিক্ষক পরে দেখবেন। Write your roll to see your marks.</p><form class="linkbox" id="lookF"><input type="text" id="lookRoll" placeholder="Your roll / ID" aria-label="Your roll"><button class="btn ghost">Show my marks</button></form><div id="lookOut"></div>') + '</div>' +
 teacherAbout() + '</div>';
-wireTools(app);
+wireTools(app); wireQbHome();
 { const ee = document.getElementById('examsEntry'); if (ee) ee.onclick = examsPage; }
 if (me.name && me.roll) fillStudyCheckin(me);
 app.querySelectorAll('[data-today]').forEach(b => b.onclick = () => { const g = b.dataset.today; if (g === 'exams') examsPage(); else navGo(g); });
@@ -2957,9 +2965,22 @@ run();
 const QB_BOARDS = ['ঢাকা', 'রাজশাহী', 'কুমিল্লা', 'যশোর', 'চট্টগ্রাম', 'বরিশাল', 'সিলেট', 'দিনাজপুর', 'ময়মনসিংহ', 'মাদ্রাসা', 'সকল বোর্ড', 'ঢাবি (DU)', 'BUET', 'মেডিকেল', 'গুচ্ছ', 'মডেল টেস্ট'];
 const QB_SRC = { teacher: '👨‍🏫 শিক্ষক', pdf: '📚 PDF', ai: '🤖 AI', book: '📖 বই' };
 const qbChLabel = (c, name) => c === '0' ? '📚 পুরো বিষয়' : c ? 'অধ্যায় ' + bnNum(c) + (name ? ' · ' + esc(name) : '') : 'অন্যান্য';
-async function qbankPage() {
+// home: one coloured button per class; each opens its own question bank page
+const qbCount = (c, sec) => Object.keys(c || {}).reduce((a, k) => a + (secKey(k.split('|')[0]) === sec ? c[k] : 0), 0);
+const qsText = n => n ? bnNum(n) + 'টি প্রশ্ন' : 'বিষয় ধরে প্রশ্ন';
+function qbHomeHtml() {
+if (!F().qbOn) return ''; const c = store.get('qbc', null), L = SECTIONS.filter(([k]) => k !== 'other' && secOn(k)); if (!L.length) return '';
+return '<div class="qs-h"><h2>🗂 প্রশ্ন ব্যাংক</h2></div><div class="qs-g">' + L.map(([k, ic, l]) => '<button type="button" class="qs qs-' + k + '" data-qsec="' + k + '"><i>' + ic + '</i><b>' + l + '</b><small>' + qsText(qbCount(c, k)) + '</small></button>').join('') + '</div>';
+}
+function wireQbHome() {
+app.querySelectorAll('[data-qsec]').forEach(b => b.onclick = () => { if (BLOCKED) return blockPage(); qbankPage(b.dataset.qsec).then(() => paintLock('qbank')); });
+if (app.querySelector('[data-qsec]')) api('qbCounts').then(c => { store.set('qbc', c); app.querySelectorAll('[data-qsec]').forEach(b => { b.querySelector('small').textContent = qsText(qbCount(c, b.dataset.qsec)); }); }).catch(() => {});
+}
+async function qbankPage(only) {
+only = SECTIONS.some(([k]) => k === only) ? only : ''; // set: this class only
 stopTimer(); await siteReady; paintNav('qbank');
-hero('🗂 প্রশ্ন ব্যাংক', 'সেকশন → বিষয় → অধ্যায় অনুযায়ী সব প্রশ্ন এক জায়গায়। উত্তর বাছাই করলেই সঠিক কিনা আর ব্যাখ্যা দেখবে, চাইলে এগুলো দিয়ে পরীক্ষাও দিতে পারবে।', false);
+if (only) { const o = SECTIONS.find(([k]) => k === only); store.set('qbsec', only); store.set('qbsub', ''); hero(o[1] + ' ' + esc(o[2]) + ' প্রশ্ন ব্যাংক', 'বিষয় বাছাই করো, তারপর অধ্যায় ধরে প্রশ্ন পড়ো বা পরীক্ষা দাও।', false); }
+else hero('🗂 প্রশ্ন ব্যাংক', 'সেকশন → বিষয় → অধ্যায় অনুযায়ী সব প্রশ্ন এক জায়গায়। উত্তর বাছাই করলেই সঠিক কিনা আর ব্যাখ্যা দেখবে, চাইলে এগুলো দিয়ে পরীক্ষাও দিতে পারবে।', false);
 if (!F().qbOn) { app.innerHTML = '<div class="lift card empty">প্রশ্ন ব্যাংক এখন বন্ধ আছে।</div>'; return; }
 const me = getMe();
 let counts = store.get('qbc', null);
@@ -2972,9 +2993,10 @@ let list = [], chf = 'all', board = '', year = '', srcF = '', q = '', marks = ne
 app.innerHTML = '<div class="lift"><div class="sects" id="qsects"></div><div class="subs" id="qsubs"></div><div id="qtools"></div><div id="qlist"></div></div>';
 const cnt = (sec, sb) => Object.keys(counts || {}).reduce((a, k) => { const [x, y] = k.split('|'); return a + ((!sec || secKey(x) === sec) && (!sb || subKey(y) === sb) ? counts[k] : 0); }, 0);
 const drawTop = () => {
+document.getElementById('qsects').classList.toggle('hide', !!only); document.getElementById('qsubs').classList.toggle('hide', !!only && !sub);
 document.getElementById('qsects').innerHTML = SECTIONS.filter(([k]) => secOn(k) && (k !== 'other' || cnt('other'))).map(([k, ic, l]) => '<button class="sect sect-' + k + (sel === k ? ' on' : '') + '" data-sec="' + k + '"><i>' + ic + '</i><span><b>' + l + ' প্রশ্ন ব্যাংক</b><small>' + cnt(k) + ' টি প্রশ্ন</small></span></button>').join('');
 const subs = secSubs(sel).filter(k => k !== 'other' || cnt(sel, 'other'));
-document.getElementById('qsubs').innerHTML = '<span class="subs-h">' + esc(secLabel(sel)) + ' › বিষয়:</span>' + subs.map(k => { const r = SUBJECTS.find(x => x[0] === k), n = cnt(sel, k); return '<button class="subc sub-' + k + (sub === k ? ' on' : '') + '" data-sub="' + k + '"' + (n ? '' : ' disabled') + '>' + r[1] + ' ' + r[2] + ' <small>' + n + '</small></button>'; }).join('');
+document.getElementById('qsubs').innerHTML = (only ? '<button class="subc" data-allsub="1">← ' + esc(secLabel(sel)) + ' এর সব বিষয়</button>' : '<span class="subs-h">' + esc(secLabel(sel)) + ' › বিষয়:</span>') + subs.map(k => { const r = SUBJECTS.find(x => x[0] === k), n = cnt(sel, k); return '<button class="subc sub-' + k + (sub === k ? ' on' : '') + '" data-sub="' + k + '"' + (n ? '' : ' disabled') + '>' + r[1] + ' ' + r[2] + ' <small>' + n + '</small></button>'; }).join('');
 };
 const filtered = () => list.filter(x => (chf === 'all' || (x.ch || 'x') === chf) && (!board || x.board === board) && (!year || x.year === year) && (!srcF || x.src === srcF) && (!onlyMark || marks.has(x.id)) && (!q || (x.q + ' ' + x.opts.join(' ')).toLowerCase().includes(q)));
 const drawTools = () => {
@@ -3029,7 +3051,7 @@ try { const l = await api('qbList', sel, sub); try { store.set(key, { n: nowN, q
 catch (e) { if (!c) document.getElementById('qlist').innerHTML = '<p class="notice err">' + esc(e.message) + '</p>'; }
 };
 document.getElementById('qsects').onclick = e => { const b = e.target.closest('[data-sec]'); if (b) { sel = b.dataset.sec; sub = ''; chf = 'all'; store.set('qbsec', sel); store.set('qbsub', ''); load(); } };
-const pickSub = e => { const b = e.target.closest('[data-sub]'); if (b && !b.disabled) { sub = b.dataset.sub; chf = 'all'; board = year = srcF = q = ''; shown = QB_PAGE; store.set('qbsub', sub); load(); } };
+const pickSub = e => { if (e.target.closest('[data-allsub]')) { sub = ''; chf = 'all'; store.set('qbsub', ''); load(); return; } const b = e.target.closest('[data-sub]'); if (b && !b.disabled) { sub = b.dataset.sub; chf = 'all'; board = year = srcF = q = ''; shown = QB_PAGE; store.set('qbsub', sub); load(); } };
 document.getElementById('qsubs').onclick = pickSub; document.getElementById('qtools').addEventListener('click', e => { if (!sub) pickSub(e); });
 document.getElementById('qlist').onclick = e => {
 const c = e.target.closest('.qbq'); if (!c) return;
@@ -3517,7 +3539,7 @@ function toolsHtml() {
 const f = F(), t = [];
 t.push(['exams', '📝', 'পরীক্ষা দাও', 'MCQ ও লিখিত']);
 if (f.pdfOn) t.push(['practice', '🎯', 'প্র্যাকটিস', 'MCQ দিয়ে মার্ক যাচাই']);
-if (f.qbOn) t.push(['qbank', '🗂', 'প্রশ্ন ব্যাংক', 'অধ্যায় অনুযায়ী সব প্রশ্ন']);
+if (f.qbOn && !SECTIONS.some(([k]) => k !== 'other' && secOn(k))) t.push(['qbank', '🗂', 'প্রশ্ন ব্যাংক', 'অধ্যায় অনুযায়ী সব প্রশ্ন']);
 if (f.courseOn) t.push(['course', '🎓', 'অনলাইন কোর্স', 'ক্লাস, নোট, পরীক্ষা']);
 if (f.pdfOn) t.push(['pdf', '📚', 'PDF ও প্রশ্ন', 'নোট + নিজের PDF']);
 if (f.engOn) t.push(['english', '🇬🇧', 'English শিখি', 'Grammar, উচ্চারণ, গল্প']);

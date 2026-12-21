@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Online Exam</title>
+<title>Online Exam · Teacher</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -17,7 +17,7 @@
 <meta name="theme-color" content="#0e4d57">
 <link rel="manifest" href="manifest.webmanifest">
 <script>window.__pwaPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__pwaPrompt=e;});</script>
-<link rel="apple-touch-icon" href="icons/student-192.png">
+<link rel="apple-touch-icon" href="../icons/teacher-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style id="oe-github-fix">
 .tgroup{margin:22px 0 6px}.tg-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}.tg-h b{display:block;font-size:18px;color:var(--ink)}.tg-h small{display:block;color:var(--mute);font-size:13px;line-height:1.4}.tg-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}.tg-i{flex:none;width:42px;height:42px;border-radius:14px;background:var(--tint);display:grid;place-items:center;font-size:22px}.tool{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.tool:hover,.tool:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(13,74,87,.12);border-color:var(--teal2)}.tool:active{transform:scale(.98)}.oe-crumb{display:flex;align-items:center;gap:8px;padding-top:12px;padding-bottom:0;font-size:14px}.oe-crumb.hide{display:none}.oe-crumb .crumb-b{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer;color:var(--teal)}.oe-crumb .crumb-c{font-weight:700;color:var(--ink)}.card{transition:box-shadow .2s ease}#app>*{animation:oeIn .25s ease both}@keyframes oeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#app>*{animation:none}.tool{transition:none}}.gb-past>.btn{display:none}
@@ -685,11 +685,11 @@ td.rnow-cell .rcell{outline:3px solid var(--ok)}
 
 <script>
 window.OE_API = "https://script.google.com/macros/s/AKfycbwNnaGIayhSdb-yhpH08GZ3Pd7FO0ZEAC-66Ks68E3DggUFVqHMqLzQR1vPHvAWGfbA/exec";
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){})});}
 </script>
 <script>
 {
-const PAGE_RAW = 'student';
+const PAGE_RAW = 'teacher';
 const LETTERS = ['A','B','C','D','E','F'];
 const app = document.getElementById('app');
 const heroBox = document.getElementById('heroBox');
@@ -2279,20 +2279,31 @@ return { qs: out, noAns };
 
 /* ---------- 🗂 Question Bank bulk helpers: auto chapter-wise split + unlimited (chunked) + Word/.docx ---------- */
 // Read a chapter heading and keep its optional display name.
+const QB_ORD = ['প্রথম', 'দ্বিতীয়', 'তৃতীয়', 'চতুর্থ', 'পঞ্চম', 'ষষ্ঠ', 'সপ্তম', 'অষ্টম', 'নবম', 'দশম', 'একাদশ', 'দ্বাদশ', 'ত্রয়োদশ', 'চতুর্দশ'].map(x => x.normalize('NFC'));
+const QB_CHW = 'অধ্যা\u09AF\u09BC';
+const QB_HEAD1 = new RegExp('^(?:(?:chapter|chap|unit|lesson|topic)\\s*(?:no\\.?\\s*)?[-:.#]?\\s*(\\d{1,2})|ch(?:\\s*[-:.#]\\s*|\\s+)(\\d{1,2})|(?:' + QB_CHW + '|অঃ|পাঠ|ইউনিট)\\s*(?:নং|নম্বর)?\\s*[-:：–—.#]?\\s*(\\d{1,2}))(?!\\d)(?:(?:\\s*[:：–—.|)-]\\s*|\\s+)(.{1,70}))?\\s*$', 'i');
+const QB_HEAD2 = new RegExp('^(?:(\\d{1,2})\\s*(?:ম|\u09AF\u09BC|র্থ|ষ্ঠ|তম|শ)?|(' + QB_ORD.join('|') + '))\\s*' + QB_CHW + '(?:(?:\\s*[:：–—.|-]\\s*|\\s+)(.{1,70}))?\\s*$');
+const QB_HEAD3 = new RegExp('^(?:' + QB_CHW + '(?:ের নাম)?|chapter(?: name)?|topic|টপিক)\\s*[:：–—-]\\s*(.{2,70})$', 'i'); // name only
+const chPlain = s => String(s || '').normalize('NFC').toLowerCase().replace(/\([১২]\S* পত্র\)|[\s,।.:;'"–—*#-]/g, '');
+let QB_CHN = {}; // chapter names of the subject chosen in the teacher's question bank: { number: name }
 function qbHeadingInfo(line) {
-const t = String(line || '').trim().replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-if (!t || t.length > 60 || /[?？]/.test(t)) return '';
+const t = String(line || '').normalize('NFC').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/^[\s*#=_~•-]+|[\s*#=_~।-]+$/g, '');
+if (!t || t.length > 90 || /[?？]/.test(t)) return '';
 if (/^\s*[\(\[]?\s*([A-Fa-f]|[কখগঘঙচ])\s*[\)\]\.:।]/.test(t)) return ''; // an option line
-const m = t.match(/^\s*(?:(?:chapter|chap|ch|unit|lesson|topic)\s*(?:no\.?\s*)?[-:.#]?\s*(\d{1,2})|(?:অধ্যায়|অধ্যায়|অঃ|পাঠ|ইউনিট)\s*(?:নং\s*)?(\d{1,2}))(?:\s*(?:[:：–—.-]\s*|\s+)(.{1,50}))?\s*$/i);
-if (!m) return '';
-return { ch: String(Number(m[1] || m[2])), name: String(m[3] || '').trim().replace(/^[-:：–—.]+\s*/, '') };
+let m = t.match(QB_HEAD1), n = m && (m[1] || m[2] || m[3]), name = m && m[4];
+if (!m) { m = t.match(QB_HEAD2); if (!m) { m = t.match(QB_HEAD3); return m ? { ch: '', name: m[1].trim() } : ''; } n = m[1] || QB_ORD.indexOf(m[2]) + 1; name = m[3]; }
+if (!Number(n)) return '';
+return { ch: String(Number(n)), name: String(name || '').trim().replace(/^[-:：–—.]+\s*/, '') };
 }
 function qbHeadingCh(line) { const heading = qbHeadingInfo(line); return heading ? heading.ch : ''; }
 // split pasted text into {text, ch} segments by chapter-heading lines, so each block's questions get that chapter
 function qbSplitByChapter(text) {
 const lines = String(text || '').replace(/\r/g, '').split('\n');
 const segs = []; let cur = { ch: '', lines: [] };
-lines.forEach(l => { const heading = qbHeadingInfo(l); if (heading) { if (cur.lines.length) segs.push(cur); cur = { ch: heading.ch, chname: heading.name, lines: [] }; } else cur.lines.push(l); });
+const known = {}; Object.keys(QB_CHN).forEach(c => { known[chPlain(QB_CHN[c])] = c; });
+// a line that is just a chapter name ("গতি"), alone above a numbered question
+const bare = i => { const p = chPlain(lines[i]), c = p && known[p]; if (!c || (i && lines[i - 1].trim())) return ''; const nx = lines.slice(i + 1).find(x => x.trim()) || ''; return /^\s*[\d০-৯]+\s*[.)।:]/.test(nx) ? { ch: c, name: QB_CHN[c] } : ''; };
+lines.forEach((l, li) => { const heading = qbHeadingInfo(l) || bare(li); if (heading) { if (cur.lines.length) segs.push(cur); cur = { ch: heading.ch, chname: heading.name, lines: [] }; } else cur.lines.push(l); });
 if (cur.lines.length) segs.push(cur);
 return segs.map(s => ({ ch: s.ch, chname: s.chname || '', text: s.lines.join('\n') })).filter(s => s.text.trim());
 }
@@ -2336,8 +2347,19 @@ return txt.replace(/\n{3,}/g, '\n\n');
 }
 // a qbAdd result may be a number (old) or {added, skipped} (with dedupe)
 // ids of the questions just uploaded → AI checks and fixes only those, by itself
-let QB_NEW = [];
-const qbNewIds = r => { if (r && Array.isArray(r.ids)) QB_NEW = QB_NEW.concat(r.ids).slice(-600); };
+let QB_NEW = [], QB_NOCH = [];
+const qbNewIds = r => { if (r && Array.isArray(r.ids)) QB_NEW = QB_NEW.concat(r.ids).slice(-600); if (r && Array.isArray(r.noCh)) QB_NOCH = QB_NOCH.concat(r.noCh); };
+// questions without a chapter → AI reads them (50 at a time) and puts each one in its chapter; onP(done, total)
+async function qbPlace(sec, sub, ids, onP) {
+let set = 0, miss = 0; const ch = new Set();
+for (let i = 0, wait = 0; i < ids.length;) {
+if (onP) onP(i, ids.length);
+let r; try { r = await api('qbAutoChap', PW, sec, sub, ids.slice(i, i + 50)); }
+catch (e) { if (/busy/i.test(e.message) && wait++ < 3) { await new Promise(z => setTimeout(z, 25000)); continue; } throw Object.assign(new Error(e.message), { set, left: ids.length - i }); }
+wait = 0; set += r.set || 0; miss += r.miss || 0; Object.keys(r.chapters || {}).forEach(c => ch.add(c)); i += 50;
+}
+return { set, miss, nCh: ch.size };
+}
 const qbAddedN = r => (r && typeof r === 'object') ? (r.added || 0) : (Number(r) || 0);
 const qbSkipN = r => (r && typeof r === 'object') ? (r.skipped || 0) : 0;
 // add many questions without a limit: split into batches so the server never times out; onP(done,total)
@@ -3025,7 +3047,7 @@ practiceSetup({ id: 'qb_' + sel + '_' + sub + '_' + chf, title: '🗂 ' + subLab
 };
 const card = (x, i) => '<div class="card qbq" data-id="' + esc(x.id) + '"><div class="row" style="gap:6px;align-items:center"><b class="qbn">' + bnNum(i + 1) + '.</b>' + (x.ch ? '<span class="tag chtag' + (x.ch === '0' ? ' whole' : '') + '">' + qbChLabel(x.ch, x.chname) + '</span>' : '') + (x.board || x.year ? '<span class="tag">' + esc([x.board, x.year].filter(Boolean).join(' ')) + '</span>' : '') + '<span class="tag">' + (QB_SRC[x.src] || '') + '</span><button class="qbmk' + (marks.has(x.id) ? ' on' : '') + '" data-mk="' + esc(x.id) + '" title="সেভ">🔖</button></div>' +
 '<div class="txt">' + esc(x.q) + '</div><div class="qbo">' + x.opts.map((o, k) => '<button class="qbopt" data-k="' + k + '"><i>' + 'কখগঘঙচ'[k] + '</i>' + esc(o) + '</button>').join('') + '</div>' +
-'<button class="linkbtn small" data-show="1">👁 উত্তর দেখো</button><div class="exp hide"><b>✓ সঠিক উত্তর: ' + 'কখগঘঙচ'[x.correct] + ') ' + esc(x.opts[x.correct] || '') + '</b>' + (x.exp ? '<div>' + esc(x.exp) + '</div>' : '') + (x.from ? '<div class="small mute">উৎস: ' + esc(x.from) + '</div>' : '') + '</div></div>';
+'<button class="linkbtn small" data-show="1">👁 উত্তর দেখো</button>' + (SITE.aiOn ? '<div class="qfx-row" style="margin:6px 0"><button class="qfx" data-qfx="1">🤖 AI · প্রশ্ন ভুল? ঠিক করো</button><div class="qfx-out"></div></div>' : '') + '<div class="exp hide"><b>✓ সঠিক উত্তর: ' + 'কখগঘঙচ'[x.correct] + ') ' + esc(x.opts[x.correct] || '') + '</b>' + (x.exp ? '<div>' + esc(x.exp) + '</div>' : '') + (x.from ? '<div class="small mute">উৎস: ' + esc(x.from) + '</div>' : '') + '</div></div>';
 const drawList = () => {
 const f = filtered(), n = document.getElementById('qn'), box = document.getElementById('qlist'), my = ++drawN; if (!box) return; if (n) n.textContent = f.length + ' টি প্রশ্ন';
 if (!sub || !f.length) { box.innerHTML = !sub ? '' : '<div class="card empty">' + (list.length ? 'এই ফিল্টারে কোনো প্রশ্ন নেই।' : 'এই বিষয়ে এখনো প্রশ্ন যোগ হয়নি। শিক্ষক যোগ করলে এখানে দেখবে।') + '</div>'; return; }
@@ -3045,9 +3067,9 @@ add(Math.max(QB_PAGE, Math.min(shown, 300))); paintFoot();
 const load = async (force) => {
 drawTop(); if (!sub) { list = []; drawTools(); drawList(); return; }
 const key = 'qbq_' + sel + '_' + sub, nowN = cnt(sel, sub); let c = null; try { c = store.get(key, null); } catch (e) {}
-if (c && c.qs) { list = c.qs; drawTools(); drawList(); if (!force && c.n === nowN) return; } // ফোনেই আছে, সংখ্যা একই → সার্ভারে যাব না
+if (c && c.qs) { list = c.qs; drawTools(); drawList(); if (!force && c.n === nowN && Date.now() - (c.t || 0) < 15 * DC_MIN) return; } // ফোনেই আছে, সংখ্যা একই, ১৫ মিনিটের কম পুরনো → সার্ভারে যাব না
 else document.getElementById('qlist').innerHTML = '<div class="card"><div class="skel"></div><div class="skel"></div><div class="skel" style="width:60%"></div></div>';
-try { const l = await api('qbList', sel, sub); try { store.set(key, { n: nowN, qs: l }); } catch (e) {} if (JSON.stringify(l) !== JSON.stringify(list)) { list = l; drawTools(); drawList(); } }
+try { const l = await api('qbList', sel, sub); try { store.set(key, { n: nowN, t: Date.now(), qs: l }); } catch (e) {} if (JSON.stringify(l) !== JSON.stringify(list)) { list = l; drawTools(); drawList(); } }
 catch (e) { if (!c) document.getElementById('qlist').innerHTML = '<p class="notice err">' + esc(e.message) + '</p>'; }
 };
 document.getElementById('qsects').onclick = e => { const b = e.target.closest('[data-sec]'); if (b) { sel = b.dataset.sec; sub = ''; chf = 'all'; store.set('qbsec', sel); store.set('qbsub', ''); load(); } };
@@ -3058,6 +3080,17 @@ const c = e.target.closest('.qbq'); if (!c) return;
 const x = list.find(z => z.id === c.dataset.id); if (!x) return;
 const mk = e.target.closest('[data-mk]');
 if (mk) { marks.has(x.id) ? marks.delete(x.id) : marks.add(x.id); store.set('qbmark', [...marks]); mk.classList.toggle('on'); toast(marks.has(x.id) ? '🔖 সেভ হয়েছে' : 'সেভ থেকে সরানো হয়েছে'); return; }
+const fx = e.target.closest('[data-qfx]');
+if (fx) { const me2 = getMe(), out = c.querySelector('.qfx-out'); fx.disabled = true; fx.textContent = '⏳ AI দেখছে…';
+api('qbStuFix', x.id, me2.roll || '', me2.token || '').then(r => {
+const note = r.status === 'fixed' ? '<div class="qfx-ok good">🤖 AI প্রশ্নটা ঠিক করে দিয়েছে ✓</div><div class="small mute">' + esc(r.problem || '') + '</div>' : r.status === 'bad' ? '<div class="qfx-ok">⚠ প্রশ্নে সমস্যা আছে, কিন্তু AI নিজে ঠিক করতে পারেনি। শিক্ষককে জানানো হয়েছে।</div>' : '<div class="qfx-ok good">✓ AI দেখেছে: প্রশ্নটা ঠিক আছে।</div>';
+const it = r.item || {}, changed = it.q && JSON.stringify([it.q, it.opts, it.correct, it.exp]) !== JSON.stringify([x.q, x.opts, x.correct, x.exp || '']);
+if (!changed || !c.isConnected) { fx.remove(); out.innerHTML = note; if (!changed) return; }
+Object.assign(x, it); const sk = 'qbq_' + sel + '_' + sub, sv = store.get(sk, null); // the copy kept on the phone too
+if (sv && sv.qs) { const o2 = sv.qs.find(z => z.id === x.id); if (o2) { Object.assign(o2, it); store.set(sk, sv); } }
+if (!c.isConnected) return;
+const tmp = document.createElement('div'); tmp.innerHTML = card(x, Math.max(0, filtered().indexOf(x))); const nc = tmp.firstChild; nc.querySelector('.qfx-row').innerHTML = note; c.replaceWith(nc); })
+.catch(er => { fx.disabled = false; fx.textContent = '🤖 AI · প্রশ্ন ভুল? ঠিক করো'; toast(er.message); }); return; }
 const o = e.target.closest('[data-k]'), sh = e.target.closest('[data-show]');
 if (!o && !sh) return;
 if (c.classList.contains('done') && o) return;
@@ -3077,28 +3110,35 @@ const st = T.qb;
 const secOpts = cur => SECTIONS.map(([k, ic, l]) => '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + ic + ' ' + l + '</option>').join('');
 pane.innerHTML = '<div class="card" style="margin-bottom:18px"><h2>🗂 প্রশ্ন ব্যাংকে প্রশ্ন যোগ করুন</h2><p class="mute small" style="margin:6px 0 12px">প্রশ্নগুলো Student দের "প্রশ্ন ব্যাংক" পেজে সেকশন → বিষয় → অধ্যায় অনুযায়ী সাজানো থাকবে। PDF থেকে তৈরি প্রশ্ন নিজে থেকেই দেখা যায়।</p>' +
 '<div class="f2"><div><label for="qbSec">Section</label><select id="qbSec">' + secOpts(st.sec) + '</select></div><div><label for="qbSub">বিষয়</label><select id="qbSub">' + subOptions(st.sec, st.sub) + '</select></div>' +
-'<div><label for="qbCh">অধ্যায়</label><select id="qbCh"><option value="">— অধ্যায় ছাড়া —</option><option value="0"' + (st.ch === '0' ? ' selected' : '') + '>📚 পুরো বিষয়</option>' + Array.from({ length: 30 }, (_, i) => '<option value="' + (i + 1) + '"' + (st.ch === String(i + 1) ? ' selected' : '') + '>অধ্যায় ' + bnNum(i + 1) + '</option>').join('') + '</select></div>' +
+'<div><label for="qbCh">অধ্যায়</label><select id="qbCh"><option value="">🤖 Auto · নিজে থেকে বসবে</option><option value="0"' + (st.ch === '0' ? ' selected' : '') + '>📚 পুরো বিষয়</option>' + Array.from({ length: 30 }, (_, i) => '<option value="' + (i + 1) + '"' + (st.ch === String(i + 1) ? ' selected' : '') + '>অধ্যায় ' + bnNum(i + 1) + '</option>').join('') + '</select></div>' +
 '<div><label for="qbBd">বোর্ড / বিশ্ববিদ্যালয় (ঐচ্ছিক)</label><input type="text" id="qbBd" list="qbBdL" value="' + esc(st.board) + '" placeholder="যেমন: ঢাকা, DU"><datalist id="qbBdL">' + QB_BOARDS.map(b => '<option value="' + esc(b) + '">').join('') + '</datalist></div>' +
 '<div><label for="qbYr">সাল (ঐচ্ছিক)</label><input type="text" id="qbYr" value="' + esc(st.year) + '" placeholder="যেমন: 2024" inputmode="numeric"></div></div>' +
 '<div class="tabs" style="margin:14px 0 10px" id="qbHow">' + [['paste', '✍️ লিখে / paste করে'], ['ai', '🤖 AI দিয়ে'], ['pdf', '📚 PDF থেকে']].map(([k, l]) => '<button class="tab' + (st.how === k ? ' on' : '') + '" data-how="' + k + '">' + l + '</button>').join('') + '</div>' +
-(st.how === 'paste' ? '<textarea id="qbTx" rows="8" placeholder="১. প্রশ্ন?\nক) …\nখ) …\nগ) …\nঘ) …\nউত্তর: খ\nব্যাখ্যা: …"></textarea><p class="small mute" style="margin:6px 0 0">যত খুশি প্রশ্ন একসাথে দিন — নিজে থেকেই ভাগ হয়ে যোগ হবে। লেখায় <b>"অধ্যায় ৩"</b> / <b>"Chapter 3"</b> থাকলে প্রশ্নগুলো নিজে থেকেই সেই অধ্যায়ে সাজানো হবে।</p>' +
+(st.how === 'paste' ? '<textarea id="qbTx" rows="8" placeholder="১. প্রশ্ন?\nক) …\nখ) …\nগ) …\nঘ) …\nউত্তর: খ\nব্যাখ্যা: …"></textarea><p class="small mute" style="margin:6px 0 0">যত খুশি প্রশ্ন একসাথে দিন — নিজে থেকেই ভাগ হয়ে যোগ হবে। লেখায় <b>"অধ্যায় ৩"</b> / <b>"Chapter 3"</b> বা অধ্যায়ের নাম (<b>"অধ্যায়: গতি"</b>) থাকলে প্রশ্নগুলো নিজে থেকেই সেই অধ্যায়ে সাজানো হবে। না থাকলে আর উপরে অধ্যায় <b>Auto</b> রাখলে AI প্রতিটা প্রশ্ন পড়ে সঠিক অধ্যায়ে বসাবে।</p>' +
 '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="qbGo">➕ প্রশ্ন ব্যাংকে যোগ করো</button><label class="btn ghost" for="qbFile" style="cursor:pointer">📄 Word (.docx) / টেক্সট ফাইল দাও</label><input type="file" id="qbFile" accept=".docx,.txt,.csv" multiple hidden></div>'
 : st.how === 'ai' ? '<div class="f2"><div style="grid-column:1/-1"><label for="qbTp">টপিক (খালি রাখলে বিষয় + অধ্যায় থেকে)</label><input type="text" id="qbTp" placeholder="যেমন: মোল ধারণা, লিমিটিং বিক্রিয়ক"></div><div><label for="qbN">কয়টা</label><select id="qbN"><option>10</option><option selected>20</option><option>30</option></select></div><div><label for="qbLv">কঠিন্য</label><select id="qbLv"><option value="">মিশ্র</option><option value="easy">সহজ</option><option value="medium">মাঝারি</option><option value="hard">কঠিন</option></select></div></div>' + (d.aiKey ? '' : '<p class="notice err small">আগে "🤖 AI" ট্যাবে Gemini key দিন।</p>') + '<button class="btn warm" id="qbGo" style="margin-top:10px">🤖 AI দিয়ে বানিয়ে যোগ করো</button>'
-: (pdfs.length ? '<label for="qbPdf">কোন PDF এর প্রশ্ন?</label><select id="qbPdf">' + pdfs.map(p => '<option value="' + esc(p.id) + '">' + esc(p.title) + ' (' + p.qcount + 'টা)</option>').join('') + '</select><p class="small mute" style="margin:6px 0 0">অধ্যায় খালি রাখলে PDF এর নাম থেকে অধ্যায় বুঝে নেবে। বোর্ড/সাল দিলে সেটাও যোগ হবে।</p><button class="btn" id="qbGo" style="margin-top:10px">📚 PDF এর প্রশ্ন যোগ করো</button>' : '<p class="mute">কোনো PDF এ এখনো প্রশ্ন নেই। আগে PDF ট্যাব থেকে প্রশ্ন বানান।</p>')) +
+: (pdfs.length ? '<label for="qbPdf">কোন PDF এর প্রশ্ন?</label><select id="qbPdf">' + pdfs.map(p => '<option value="' + esc(p.id) + '">' + esc(p.title) + ' (' + p.qcount + 'টা)</option>').join('') + '</select><p class="small mute" style="margin:6px 0 0">অধ্যায় Auto রাখলে PDF এর নাম থেকে অধ্যায় বুঝে নেবে, না পেলে AI বসাবে। বোর্ড/সাল দিলে সেটাও যোগ হবে।</p><button class="btn" id="qbGo" style="margin-top:10px">📚 PDF এর প্রশ্ন যোগ করো</button>' : '<p class="mute">কোনো PDF এ এখনো প্রশ্ন নেই। আগে PDF ট্যাব থেকে প্রশ্ন বানান।</p>')) +
 '<div id="qbMsg"></div></div>' +
 '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2>প্রশ্ন ব্যাংকে যা আছে</h2><span class="small mute">উপরের Section ও বিষয় অনুযায়ী</span></div><div id="qbList" style="margin-top:12px"><div class="skel"></div></div></div>';
 const g = id => document.getElementById(id);
-const meta = () => ({ section: g('qbSec').value, subj: g('qbSub').value, chapter: g('qbCh').value, board: g('qbBd').value.trim(), year: g('qbYr').value.trim(), sectionLabel: secLabel(g('qbSec').value), subjLabel: subLabel(g('qbSub').value) });
+const meta = () => ({ v: 2, section: g('qbSec').value, subj: g('qbSub').value, chapter: g('qbCh').value, board: g('qbBd').value.trim(), year: g('qbYr').value.trim(), sectionLabel: secLabel(g('qbSec').value), subjLabel: subLabel(g('qbSub').value) });
 const keepSt = () => { const m = meta(); Object.assign(st, { sec: m.section, sub: m.subj, ch: m.chapter, board: m.board, year: m.year }); };
 const msg = (t, bad) => { const mb = g('qbMsg'); if (!mb) return; mb.innerHTML = '<p class="notice' + (bad ? ' err' : '') + '" style="margin-top:12px">' + esc(t) + '</p>'; };
-g('qbSec').onchange = e => { g('qbSub').innerHTML = subOptions(e.target.value, secSubs(e.target.value)[0]); keepSt(); drawList(); };
-g('qbSub').onchange = () => { keepSt(); drawList(); };
+// the chapter list shows the chapter names, not only numbers
+let chNamesP = Promise.resolve();
+const loadNames = () => { const k = g('qbSec').value + '|' + g('qbSub').value; QB_CHN = {};
+const paint = () => { const s = g('qbCh'); if (!s || g('qbSec').value + '|' + g('qbSub').value !== k) return; [...s.options].forEach(o => { if (+o.value > 0) o.textContent = 'অধ্যায় ' + bnNum(o.value) + (QB_CHN[o.value] ? ' · ' + QB_CHN[o.value] : ''); }); };
+paint(); chNamesP = api('qbChapNames', PW, ...k.split('|')).then(n => { if (g('qbSec') && g('qbSec').value + '|' + g('qbSub').value === k) { QB_CHN = n || {}; paint(); } }).catch(() => {}); };
+loadNames();
+g('qbSec').onchange = e => { g('qbSub').innerHTML = subOptions(e.target.value, secSubs(e.target.value)[0]); keepSt(); loadNames(); drawList(); };
+g('qbSub').onchange = () => { keepSt(); loadNames(); drawList(); };
 g('qbHow').onclick = e => { const b = e.target.closest('[data-how]'); if (b) { keepSt(); st.how = b.dataset.how; paneQBank(); } };
 // add a big pasted/loaded text: tag chapters, then add in batches with live progress (no 300 limit; duplicates skipped on the server)
 const addBulkText = async (text, m, pfx) => {
+await chNamesP;
 const pr = qbParseTagged(text);
 if (!pr.qs.length) throw new Error('কোনো প্রশ্ন বোঝা যায়নি। নিয়ম মতো লিখুন।');
-const nCh = new Set(pr.qs.map(q => q.ch).filter(Boolean)).size;
+const nCh = new Set(pr.qs.map(q => q.chname || q.ch).filter(Boolean)).size;
 if (pr.qs.length > 200) msg((pfx || '') + '⏳ যোগ হচ্ছে… 0/' + pr.qs.length);
 let doneN = 0, r;
 try { r = await qbAddChunked(pr.qs, m, (done, total) => { doneN = done; if (total > 200) msg((pfx || '') + '⏳ যোগ হচ্ছে… ' + done + '/' + total); }); }
@@ -3107,15 +3147,23 @@ if (pr.noAns) toast('⚠ ' + pr.noAns + 'টা প্রশ্নে উত্�
 return { n: r.added, skipped: r.skipped, nCh };
 };
 const sumLine = (added, skipped, nCh) => '✓ ' + added + 'টা প্রশ্ন যোগ হয়েছে' + (nCh > 1 ? ' (' + nCh + 'টা অধ্যায়ে সাজানো)' : '') + (skipped ? ' · ' + skipped + 'টা আগেই ছিল (বাদ)' : '');
+// after an upload: give every question without a chapter its chapter
+const placeNew = async m => {
+const ids = QB_NOCH; QB_NOCH = []; if (!ids.length) return;
+const was = (g('qbMsg') || {}).textContent || '', tell = (t, bad) => msg((was ? was + ' · ' : '') + t, bad);
+if (!T.data.aiKey) return tell('📑 ' + ids.length + 'টা প্রশ্নের অধ্যায় জানা যায়নি। "🤖 AI" ট্যাবে key দিলে AI নিজে বসাবে।');
+try { const r = await qbPlace(m.section, m.subj, ids, (a, n) => tell('📑 AI অধ্যায় বসাচ্ছে… ' + a + '/' + n)); tell('📑 ' + r.set + 'টা প্রশ্ন ' + r.nCh + 'টা অধ্যায়ে বসেছে' + (r.miss ? ' · ' + r.miss + 'টার অধ্যায় বোঝা যায়নি' : '')); }
+catch (e) { tell('📑 ' + (e.left || ids.length) + 'টার অধ্যায় বসানো যায়নি (' + e.message + ')। নিচের "🤖 অধ্যায় বসাও" চাপুন।', true); }
+};
 const go = g('qbGo');
 if (go) go.onclick = async () => {
 keepSt(); const m = meta(); go.disabled = true; const stop = ticker(go, '⏳');
 try {
 if (st.how === 'paste') { const r = await addBulkText(g('qbTx').value, m); msg(sumLine(r.n, r.skipped, r.nCh)); g('qbTx').value = ''; }
 else if (st.how === 'ai') { const r = await api('qbAI', PW, Object.assign(m, { topic: g('qbTp').value.trim(), n: +g('qbN').value, level: g('qbLv').value })); qbNewIds(r); msg(sumLine(qbAddedN(r), qbSkipN(r), 0)); }
-else { const r = await api('qbFromPdf', PW, g('qbPdf').value, { chapter: m.chapter, board: m.board, year: m.year, section: m.section, subj: m.subj }); qbNewIds(r); msg(sumLine(qbAddedN(r), qbSkipN(r), 0)); }
-store.del('qbc'); drawList();
-} catch (er) { msg(er.message, true); }
+else { const r = await api('qbFromPdf', PW, g('qbPdf').value, { v: 2, chapter: m.chapter, board: m.board, year: m.year, section: m.section, subj: m.subj }); qbNewIds(r); msg(sumLine(qbAddedN(r), qbSkipN(r), 0)); }
+await placeNew(m); store.del('qbc'); drawList();
+} catch (er) { QB_NOCH = []; msg(er.message, true); }
 stop(); go.disabled = false;
 };
 // upload one or many Word/.docx (or text) files at once; duplicates across files are skipped automatically
@@ -3129,7 +3177,7 @@ try { const text = await docxText(f); const r = await addBulkText(text, m, '(' +
 catch (er) { fail.push(f.name + ' — ' + er.message); } }
 msg('✓ ' + (files.length > 1 ? files.length + 'টা ফাইল থেকে ' : '') + totAdd + 'টা প্রশ্ন যোগ হয়েছে' + (totCh > 1 ? ' (' + totCh + 'টা অধ্যায়ে সাজানো)' : '') + (totSkip ? ' · ' + totSkip + 'টা আগেই ছিল (বাদ)' : '') + (fail.length ? ' · ⚠ ' + fail.length + 'টা ফাইল পড়া যায়নি' : ''), fail.length && !totAdd);
 if (fail.length) toast('⚠ ' + fail.join(' | '));
-drawList(); qbFile.value = '';
+await placeNew(m); drawList(); qbFile.value = '';
 };
 const drawList = async () => {
 const box = g('qbList'); if (!box) return; box.innerHTML = '<div class="skel"></div>';
@@ -3137,12 +3185,13 @@ let l; try { l = await api('qbList', st.sec, st.sub); } catch (e) { box.innerHTM
 if (!l.length) { box.innerHTML = '<div class="empty">এই বিষয়ে এখনো কোনো প্রশ্ন নেই।</div>'; return; }
 const own = l.filter(x => !String(x.id).startsWith('p:'));
 const isOwn = x => !String(x.id).startsWith('p:');
-const undoIds = store.get('aiUndo', {}), picked = new Set();
+const undoIds = store.get('aiUndo', {}), picked = new Set(), noCh = own.filter(x => !x.ch && !x.book).map(x => x.id);
 let tq = '', tch = 'all', tShown = 0;
 const chAll = [...new Set(l.map(x => x.ch || 'x'))].sort((a, b) => (a === 'x') - (b === 'x') || +a - +b);
 const match = () => l.filter(x => (tch === 'all' || (x.ch || 'x') === tch) && (!tq || (x.q + ' ' + x.opts.join(' ')).toLowerCase().includes(tq)));
-const rowHtml = x => '<tr><td>' + (isOwn(x) ? '<input type="checkbox" data-qid="' + esc(x.id) + '"' + (picked.has(String(x.id)) ? ' checked' : '') + '>' : '') + '</td><td data-l="প্রশ্ন">' + esc(x.q.slice(0, 140)) + '<div class="small mute">✓ ' + esc(x.opts[x.correct] || '') + '</div></td><td data-l="অধ্যায়">' + qbChLabel(x.ch, x.chname) + '</td><td data-l="বোর্ড/সাল">' + esc([x.board, x.year].filter(Boolean).join(' ') || '—') + '</td><td data-l="উৎস">' + (QB_SRC[x.src] || '') + (undoIds[x.id] ? ' <span class="tag open" title="AI ঠিক করেছে">🤖 AI ঠিক করেছে</span>' : '') + (isOwn(x) ? ' <button class="btn sm ghost" data-qe="' + esc(x.id) + '">✏️ Edit</button><button class="btn sm danger" data-qx="' + esc(x.id) + '" aria-label="মুছুন">🗑</button>' : '') + '</td></tr>';
-box.innerHTML = '<p class="small mute" style="margin:0 0 8px">মোট ' + l.length + 'টা (ব্যাংকে ' + own.length + ', PDF থেকে ' + (l.length - own.length) + ')। PDF এর প্রশ্ন বদলাতে PDF ট্যাবে যান।</p>' +
+const rowHtml = x => '<tr><td>' + (isOwn(x) ? '<input type="checkbox" data-qid="' + esc(x.id) + '"' + (picked.has(String(x.id)) ? ' checked' : '') + '>' : '') + '</td><td data-l="প্রশ্ন">' + esc(x.q.slice(0, 140)) + '<div class="small mute">✓ ' + esc(x.opts[x.correct] || '') + '</div></td><td data-l="অধ্যায়">' + qbChLabel(x.ch, x.chname) + '</td><td data-l="বোর্ড/সাল">' + esc([x.board, x.year].filter(Boolean).join(' ') || '—') + '</td><td data-l="উৎস">' + (QB_SRC[x.src] || '') + (undoIds[x.id] ? ' <span class="tag open" title="AI ঠিক করেছে">🤖 AI ঠিক করেছে</span>' : '') + ' <button class="btn sm warm" data-qai="' + esc(x.id) + '" title="AI এই প্রশ্নের ভুল ঠিক করবে">🤖 AI</button>' + (isOwn(x) ? ' <button class="btn sm ghost" data-qe="' + esc(x.id) + '">✏️ Edit</button><button class="btn sm danger" data-qx="' + esc(x.id) + '" aria-label="মুছুন">🗑</button>' : '') + '</td></tr>';
+box.innerHTML = '<p class="small mute" style="margin:0 0 8px">মোট ' + l.length + 'টা (ব্যাংকে ' + own.length + ', PDF থেকে ' + (l.length - own.length) + ')। প্রশ্নে ভুল থাকলে পাশের <b>🤖 AI</b> চাপুন, AI ঠিক করে দেবে।</p>' +
+(noCh.length ? '<div class="notice" style="margin:0 0 10px"><div class="row" style="justify-content:space-between;gap:8px"><span>📑 ' + noCh.length + 'টা প্রশ্নের অধ্যায় দেওয়া নেই।</span><button class="btn sm" id="qbPlc">🤖 অধ্যায় বসাও</button></div></div>' : '') +
 '<div class="f2" style="margin-bottom:8px"><input type="text" id="tqQ" placeholder="🔍 প্রশ্ন খুঁজুন…" aria-label="প্রশ্ন খুঁজুন"><select id="tqC" aria-label="অধ্যায়"><option value="all">সব অধ্যায়</option>' + chAll.map(c => '<option value="' + esc(c) + '">' + qbChLabel(c === 'x' ? '' : c) + '</option>').join('') + '</select></div>' +
 (own.length ? '<div class="row" style="gap:8px;margin-bottom:8px"><button class="btn sm ghost" id="qbAll">সব বাছাই</button><button class="btn sm ghost" id="qbNone">বাছাই বাতিল</button><button class="btn sm danger" id="qbDel">🗑 বাছাই করা মুছে ফেলো</button></div>' : '') +
 '<div class="scroll"><table class="stack"><thead><tr><th></th><th>প্রশ্ন</th><th>অধ্যায়</th><th>বোর্ড/সাল</th><th>উৎস</th></tr></thead><tbody id="tqB"></tbody></table></div><button class="btn ghost" id="tqMore" style="width:100%;margin-top:8px"></button>';
@@ -3154,6 +3203,28 @@ tb.insertAdjacentHTML('beforeend', f.slice(tShown, tShown + 100).map(rowHtml).jo
 mo.classList.toggle('hide', tShown >= f.length); mo.textContent = '⬇ আরো দেখাও (বাকি ' + (f.length - tShown) + 'টা)'; pickInfo();
 };
 g('tqMore').onclick = () => moreRows();
+if (g('qbPlc')) g('qbPlc').onclick = async ev => { if (!T.data.aiKey) return toast('আগে "🤖 AI" ট্যাবে Gemini key দিন'); const b = ev.target, sec = st.sec, sub = st.sub; b.disabled = true;
+try { const r = await qbPlace(sec, sub, noCh, (a, n) => { b.textContent = '⏳ ' + a + '/' + n; }); toast('📑 ' + r.set + 'টা প্রশ্ন অধ্যায়ে বসেছে' + (r.miss ? ' · ' + r.miss + 'টা বোঝা যায়নি' : '')); }
+catch (e) { toast(e.message); }
+if (g('qbList')) drawList(); };
+// 🤖 one question: AI fixes it at once; the old version can be brought back
+const aiOne = async (id, btn) => {
+const x = l.find(y => String(y.id) === id); if (!x) return;
+if (!T.data.aiKey) return toast('আগে "🤖 AI" ট্যাবে Gemini key দিন');
+btn.disabled = true; const stop = ticker(btn, '⏳');
+const done = () => { stop(); btn.disabled = false; btn.textContent = '🤖 AI'; };
+const view = v => '<div class="small"><div>' + esc(v.q) + '</div><ol type="A" style="margin:4px 0 0 18px">' + v.opts.map((o, i) => '<li' + (i === v.correct ? ' style="font-weight:700;color:var(--ok)"' : '') + '>' + esc(o) + (i === v.correct ? ' ✓' : '') + '</li>').join('') + '</ol>' + (v.exp ? '<div class="mute">💡 ' + esc(v.exp) + '</div>' : '') + '</div>';
+try {
+const r = await api('qbAICheck', PW, st.sec, st.sub, 0, [id]), it = (r.list || [])[0];
+if (!it) { done(); toast(r.total ? '✓ AI দেখেছে: প্রশ্নটা ঠিক আছে' : 'প্রশ্নটি পাওয়া যায়নি, পেজ Refresh করুন'); return; }
+if (it.fix) { await api('qbEdit', PW, id, Object.assign({}, it.fix, { ch: x.ch, was: it.old.q })); const u = store.get('aiUndo', {}); u[id] = Object.assign({}, it.old, { ch: x.ch, was: it.fix.q }); store.set('aiUndo', u); }
+done();
+const m = modal('<h3>' + (it.fix ? '🤖 AI ঠিক করেছে' : '⚠ AI নিজে ঠিক করতে পারেনি') + '</h3><p class="mute">' + esc(it.problem) + '</p><div class="f2"><div><b class="small">আগে</b>' + view(it.old) + '</div>' + (it.fix ? '<div><b class="small">এখন</b>' + view(it.fix) + '</div>' : '') + '</div><div class="row" style="margin-top:12px;gap:8px"><button class="btn" id="yes">ঠিক আছে</button>' + (it.fix ? '<button class="btn ghost" id="und">↩ আগের মতো করো</button>' : '') + (isOwn(x) ? '<button class="btn ghost" id="edt">✏️ নিজে Edit</button>' : '') + '</div>', true);
+m.querySelector('#yes').onclick = () => { closeModal(); if (it.fix && g('qbList')) drawList(); };
+const un = m.querySelector('#und'); if (un) un.onclick = async () => { un.disabled = true; try { const u = store.get('aiUndo', {}); await api('qbEdit', PW, id, u[id]); delete u[id]; store.set('aiUndo', u); closeModal(); toast('↩ আগের মতো করা হয়েছে'); if (g('qbList')) drawList(); } catch (e) { toast(e.message); un.disabled = false; } };
+const ed = m.querySelector('#edt'); if (ed) ed.onclick = async () => { closeModal(); if (it.fix) { await drawList(); if (box._edit) box._edit(id); } else editQ(id); };
+} catch (e) { done(); toast(e.message); }
+};
 let tqT = 0; g('tqQ').oninput = e => { clearTimeout(tqT); tqT = setTimeout(() => { tq = e.target.value.trim().toLowerCase(); moreRows(true); }, 220); };
 g('tqC').onchange = e => { tch = e.target.value; moreRows(true); };
 // ✏️ chapter names (shown to students instead of just "অধ্যায় ৩")
@@ -3223,7 +3294,7 @@ catch (e) { toast(e.message); ev.target.disabled = false; }
 };
 };
 const tb = g('tqB');
-tb.onclick = e => { const x = e.target.closest('[data-qx]'), ed = e.target.closest('[data-qe]'); if (x) askDel([x.dataset.qx], 'এই প্রশ্নটি'); else if (ed) editQ(ed.dataset.qe); };
+tb.onclick = e => { const ai = e.target.closest('[data-qai]'); if (ai) { aiOne(ai.dataset.qai, ai); return; } const x = e.target.closest('[data-qx]'), ed = e.target.closest('[data-qe]'); if (x) askDel([x.dataset.qx], 'এই প্রশ্নটি'); else if (ed) editQ(ed.dataset.qe); };
 tb.onchange = e => { const c = e.target.closest('[data-qid]'); if (!c) return; c.checked ? picked.add(c.dataset.qid) : picked.delete(c.dataset.qid); pickInfo(); };
 const tick = () => { tb.querySelectorAll('[data-qid]').forEach(c => { c.checked = picked.has(c.dataset.qid); }); pickInfo(); };
 if (g('qbAll')) { g('qbAll').onclick = () => { match().filter(isOwn).forEach(x => picked.add(String(x.id))); tick(); }; g('qbNone').onclick = () => { picked.clear(); tick(); }; }
@@ -3671,9 +3742,22 @@ const C_EMO = ['📘', '🚀', '🧠', '🌟', '🎯', '📗', '🔥', '💡'];
 const C_NAME = { class: 'ভিডিও ক্লাস', live: 'লাইভ ক্লাস', exam: 'পরীক্ষা', pdf: 'PDF / বই', note: 'নোট', mod: 'মডিউল (ভাগ)' };
 let COURSES = null;
 const coursePct = (id, n) => { const d = store.get('cdone_' + id, []); return n ? Math.min(100, Math.round(d.length * 100 / n)) : 0; };
+// 🔑 the whole Course section opens with one code from the teacher (typed once; asked again when the teacher changes it)
+const cPass = () => { const p = store.get('cpass', null) || {}; return p.lock && p.lock === F().courseLock ? p.pass : ''; };
+const cLocked = () => !!F().courseLock && !cPass();
+function courseGate(openId, err) {
+hero('🎓 অনলাইন কোর্স', 'কোর্স সেকশনে ঢুকতে শিক্ষকের দেওয়া কোড লাগবে।', false);
+app.innerHTML = '<div class="lift"><div class="card" style="max-width:460px;margin:0 auto;text-align:center"><div style="font-size:46px">🔐</div><h2>কোর্স সেকশনের কোড দাও</h2><p class="mute">শিক্ষকের দেওয়া কোডটা একবার লিখলেই হবে। কোড না থাকলে শিক্ষকের সাথে যোগাযোগ করো' + (SITE.phone ? ' (📞 ' + esc(SITE.phone) + ')' : '') + '।</p><p class="notice err' + (err ? '' : ' hide') + '" id="cgErr">' + esc(err || '') + '</p><label for="cgCode">কোড</label><input type="text" id="cgCode" autocomplete="off" placeholder="যেমন: A1B2C3" style="text-transform:uppercase;letter-spacing:2px;font-weight:700;text-align:center"><button class="btn warm" id="cgGo" style="width:100%;margin-top:12px">🔑 ঢোকো</button></div></div>';
+const inp = document.getElementById('cgCode'), btn = document.getElementById('cgGo'), er = document.getElementById('cgErr');
+const go2 = async () => { const v = inp.value.trim(); if (!v) return toast('কোড লেখো'); const me = needMe(); if (!me) return; btn.disabled = true; er.classList.add('hide');
+try { const r = await api('courseEnter', me.roll || '', me.token || '', v); store.set('cpass', r); SITE.flags = Object.assign({}, SITE.flags, { courseLock: r.lock }); toast('🎉 কোর্স সেকশন খুলে গেছে!'); if (NAV_ON === 'course') coursePage(openId); }
+catch (e) { er.textContent = e.message; er.classList.remove('hide'); btn.disabled = false; } };
+btn.onclick = go2; inp.onkeydown = e => { if (e.key === 'Enter') go2(); }; window.scrollTo(0, 0);
+}
 async function coursePage(openId) {
 stopTimer(); await siteReady; paintNav('course');
 if (!F().courseOn) { slimHero(); app.innerHTML = '<div class="lift card empty">কোর্স সেকশন এখন বন্ধ।</div>'; return; }
+if (cLocked()) return courseGate(openId);
 hero('🎓 অনলাইন কোর্স', 'SSC, HSC, Admission আর BCS এর আলাদা কোর্স। শিক্ষকের দেওয়া কোড দিয়ে কোর্স খোলো, ক্লাস দেখো, নোট পড়ো, পরীক্ষা দাও।', false);
 const cached = store.get('courses', null);
 let sel = store.get('csect', 'all');
@@ -3701,7 +3785,7 @@ app.querySelectorAll('[data-copen]').forEach(b => b.onclick = () => openCourse(C
 if (cached) paint(cached); else app.innerHTML = '<div class="lift"><div class="card empty">Loading…</div></div>';
 try {
 const fresh = await api('listCourses'); store.set('courses', fresh);
-if (NAV_ON === 'course' && document.getElementById('csects') !== null || !cached) { if (JSON.stringify(fresh) !== JSON.stringify(cached)) paint(fresh); }
+if (NAV_ON === 'course' && (document.getElementById('csects') !== null || !cached)) { if (JSON.stringify(fresh) !== JSON.stringify(cached)) paint(fresh); }
 } catch (e) { if (!cached) app.innerHTML = '<div class="lift notice err">' + esc(e.message) + '</div>'; }
 if (typeof openId === 'string' && COURSES) { const c = COURSES.find(x => x.id === openId); if (c) openCourse(c); }
 window.scrollTo(0, 0);
@@ -3713,11 +3797,12 @@ if (!meta.free && !(me.name && me.roll)) { needMe(); return; }
 const ck = 'course_' + meta.id, cached = store.get(ck, null);
 if (cached && !code) courseView(cached); else { slimHero(); loading('কোর্স খুলছে…'); }
 try {
-const c = await api('getCourse', meta.id, me.roll || '', me.token || '', code || '');
+const c = await api('getCourse', meta.id, me.roll || '', me.token || '', code || '', cPass());
 store.set(ck, c); const mine = new Set(store.get('cmine', [])); mine.add(meta.id); store.set('cmine', [...mine]);
 if (code) { closeModal(); toast('🎉 কোর্স খুলে গেছে! শুরু করো'); confetti(); }
 if (!cached || code || JSON.stringify(cached) !== JSON.stringify(c)) courseView(c);
 } catch (e) {
+if (/SECTION_LOCK/.test(e.message)) { store.del('cpass'); closeModal(); courseGate(meta.id); return; }
 if (e.message === 'LOCKED' || /কোড/.test(e.message)) {
 store.del(ck); const mine = new Set(store.get('cmine', [])); mine.delete(meta.id); store.set('cmine', [...mine]);
 if (cached && !code) coursePage();
@@ -3821,10 +3906,15 @@ function paneCourses() {
 const d = T.data, pane = document.getElementById('pane'), list = d.courses || [];
 if (T.cEdit) return courseEditor();
 pane.innerHTML = '<div class="card" style="margin-bottom:18px"><div class="row" style="justify-content:space-between"><div><h2>🎓 অনলাইন কোর্স</h2><p class="small mute" style="margin:4px 0 0">একটা কোর্সে ভিডিও ক্লাস (YouTube/Drive), লাইভ ক্লাস (Meet/Zoom লিংক), নোট, PDF আর পরীক্ষা ধাপে ধাপে সাজান।</p></div><button class="btn warm" id="cNew">＋ নতুন কোর্স</button></div></div>' +
+'<div class="card" style="margin-bottom:18px"><h3>🔐 কোর্স সেকশনে ঢোকার কোড ' + (d.courseCode ? '<span class="tag open">চালু</span>' : '<span class="tag closed">বন্ধ</span>') + '</h3><p class="small mute" style="margin:4px 0 10px">কোড দিলে student রা এই কোড না লিখে কোর্স সেকশনে ঢুকতে পারবে না। একবার লিখলেই হয়। কোড বদলালে সবাইকে নতুন কোড লিখতে হবে। প্রতিটা কোর্সের আলাদা কোড আগের মতোই থাকবে; শুধু এই একটা কোডেই সব খুলতে চাইলে কোর্সগুলো Edit করে "🆓 ফ্রি কোর্স" দিন।</p><div class="linkbox"><input type="text" id="csCode" value="' + esc(d.courseCode || '') + '" maxlength="12" placeholder="যেমন: EXAM2027" aria-label="কোর্স সেকশনের কোড" style="text-transform:uppercase;font-weight:700;letter-spacing:1px"><button class="btn sm ghost" id="csGen">🎲 নতুন</button><button class="btn sm" id="csSave">💾 Save</button></div>' + (d.courseCode ? '<div class="row" style="gap:6px;margin-top:8px"><button class="btn sm ghost" id="csCopy">Copy</button><button class="btn sm danger" id="csOff">কোড বন্ধ করো</button></div>' : '') + '</div>' +
 (list.length ? '<div class="grid">' + list.map(c => '<div class="card exam-card"><div class="row" style="gap:6px"><span class="tag sect-' + secKey(c.section) + '">' + esc(secLabel(c.section)) + '</span>' + (c.open ? '<span class="tag open">চালু</span>' : '<span class="tag closed">বন্ধ</span>') + '</div><h3>' + esc(c.title) + '</h3><div class="meta"><span>' + c.items.filter(i => i.type !== 'mod').length + ' টি ধাপ' + (c.items.some(i => i.type === 'mod') ? ' · ' + c.items.filter(i => i.type === 'mod').length + ' মডিউল' : '') + '</span><span>' + c.items.filter(i => i.type === 'exam').length + ' পরীক্ষা</span><span>👥 ' + (c.allowed || []).length + ' জন অনুমতি</span></div>' +
 (c.free ? '<div><span class="tag open">🆓 ফ্রি কোর্স</span></div>' : '<div class="row" style="gap:6px"><span class="small mute">🔑 কোড:</span><b class="code">' + esc(c.code || '—') + '</b><button class="btn sm ghost" data-ccopy="' + esc(c.code || '') + '">Copy</button></div>') +
 '<div class="row" style="gap:6px"><button class="btn sm" data-ced="' + esc(c.id) + '">Edit</button><button class="btn sm ghost" data-cop="' + esc(c.id) + '">' + (c.open ? 'বন্ধ করো' : 'চালু করো') + '</button><button class="btn sm danger" data-cdel="' + esc(c.id) + '">Delete</button></div></div>').join('') + '</div>'
 : '<div class="card empty">এখনো কোনো কোর্স নেই। "＋ নতুন কোর্স" চাপুন।</div>');
+const csSet = async (v, b) => { b.disabled = true; try { d.courseCode = await api('setCourseCode', PW, v); toast(d.courseCode ? '🔐 কোর্স সেকশনের কোড: ' + d.courseCode : 'কোর্স সেকশনের কোড বন্ধ'); paneCourses(); } catch (e) { toast(e.message); b.disabled = false; } };
+document.getElementById('csGen').onclick = () => { document.getElementById('csCode').value = Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join(''); };
+document.getElementById('csSave').onclick = e => { const v = document.getElementById('csCode').value.trim(); if (!v) return toast('কোড লিখুন, অথবা 🎲 চাপুন'); csSet(v, e.target); };
+if (d.courseCode) { document.getElementById('csCopy').onclick = () => copyText(d.courseCode); document.getElementById('csOff').onclick = e => csSet('', e.target); }
 document.getElementById('cNew').onclick = () => { T.cEdit = { id: '', title: '', section: 'ssc', subj: 'physics', desc: '', open: true, free: false, code: Math.random().toString(36).slice(2, 8).toUpperCase(), allowed: [], items: [] }; courseEditor(); };
 pane.onclick = async e => {
 const b = e.target.closest('button'); if (!b) return;

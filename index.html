@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Online Exam · Teacher</title>
+<title>Online Exam</title>
+<script>/* one file for both pages: the address decides. .../teacher/ = teacher panel, everything else = student */
+window.__OE_T=/\/teacher(\/|\/index\.html)?$/.test(location.pathname);if(window.__OE_T)document.title="Online Exam · Teacher";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -17,7 +19,8 @@
 <meta name="theme-color" content="#0e4d57">
 <link rel="manifest" href="manifest.webmanifest">
 <script>window.__pwaPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__pwaPrompt=e;});</script>
-<link rel="apple-touch-icon" href="../icons/teacher-192.png">
+<link rel="apple-touch-icon" href="icons/student-192.png">
+<script>if(window.__OE_T)document.querySelector('link[rel="apple-touch-icon"]').href="../icons/teacher-192.png";</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style id="oe-github-fix">
 .tgroup{margin:22px 0 6px}.tg-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}.tg-h b{display:block;font-size:18px;color:var(--ink)}.tg-h small{display:block;color:var(--mute);font-size:13px;line-height:1.4}.tg-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}.tg-i{flex:none;width:42px;height:42px;border-radius:14px;background:var(--tint);display:grid;place-items:center;font-size:22px}.tool{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.tool:hover,.tool:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(13,74,87,.12);border-color:var(--teal2)}.tool:active{transform:scale(.98)}.oe-crumb{display:flex;align-items:center;gap:8px;padding-top:12px;padding-bottom:0;font-size:14px}.oe-crumb.hide{display:none}.oe-crumb .crumb-b{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer;color:var(--teal)}.oe-crumb .crumb-c{font-weight:700;color:var(--ink)}.card{transition:box-shadow .2s ease}#app>*{animation:oeIn .25s ease both}@keyframes oeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#app>*{animation:none}.tool{transition:none}}.gb-past>.btn{display:none}
@@ -685,11 +688,11 @@ td.rnow-cell .rcell{outline:3px solid var(--ok)}
 
 <script>
 window.OE_API = "https://script.google.com/macros/s/AKfycbwNnaGIayhSdb-yhpH08GZ3Pd7FO0ZEAC-66Ks68E3DggUFVqHMqLzQR1vPHvAWGfbA/exec";
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){})});}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register(window.__OE_T?"../sw.js":"sw.js").catch(function(){})});}
 </script>
 <script>
 {
-const PAGE_RAW = 'teacher';
+const PAGE_RAW = window.__OE_T ? 'teacher' : 'student';
 const LETTERS = ['A','B','C','D','E','F'];
 const app = document.getElementById('app');
 const heroBox = document.getElementById('heroBox');

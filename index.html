@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="theme-color" content="#0e4d57">
 <link rel="manifest" href="manifest.webmanifest">
+<script>window.__pwaPrompt=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__pwaPrompt=e;});</script>
 <link rel="apple-touch-icon" href="icons/student-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style id="oe-github-fix">
@@ -675,7 +676,7 @@ td.rnow-cell .rcell{outline:3px solid var(--ok)}
 <div id="modalRoot"></div>
 
 <script>
-window.OE_API = "https://script.google.com/macros/s/AKfycbw1EowFPEVIlmnCBR0Km2g9I_psHXsQMjxo_jAJ_gyfvTNl9fWhbWIDeNNZV9iw4UHK/exec";
+window.OE_API = "https://script.google.com/macros/s/AKfycbwNnaGIayhSdb-yhpH08GZ3Pd7FO0ZEAC-66Ks68E3DggUFVqHMqLzQR1vPHvAWGfbA/exec";
 if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});}
 </script>
 <script>
@@ -771,7 +772,7 @@ gramList: [30 * DC_MIN, 0], gramPage: [7 * DC_DAY, 2], gramQs: [DC_DAY, 1], gram
 bookToc: [DC_DAY, 1], bookLesson: [DC_DAY, 3], qbCounts: [15 * DC_MIN, 0], qbList: [15 * DC_MIN, 2],
 listPdfs: [15 * DC_MIN, 0], getPdfQuestions: [DC_DAY, 1], listCourses: [15 * DC_MIN, 0], gbList: [30 * DC_MIN, 0], gbQs: [DC_DAY, 1]
 };
-const DC_NAME = 'oe-data-v1', DC_STALE_MAX = 30 * DC_DAY, DC_MEM = {};
+const DC_NAME = 'oe-data-v2', DC_STALE_MAX = 30 * DC_DAY, DC_MEM = {};
 const dcOpen = () => (typeof caches !== 'undefined' && location.protocol.startsWith('http')) ? caches.open(DC_NAME).catch(() => null) : Promise.resolve(null);
 async function dcGet(key) {
 if (DC_MEM[key]) return DC_MEM[key];
@@ -781,6 +782,7 @@ async function dcPut(key, r) {
 const v = { t: Date.now(), r }; DC_MEM[key] = v;
 try { const c = await dcOpen(); if (c) await c.put(key, new Response(JSON.stringify(v), { headers: { 'Content-Type': 'application/json' } })); } catch (e) {}
 }
+try { if (typeof caches !== 'undefined') caches.delete('oe-data-v1').catch(() => {}); } catch (e) {} // content of the previous server
 window.oeClearDataCache = () => { Object.keys(DC_MEM).forEach(k => delete DC_MEM[k]); return typeof caches !== 'undefined' ? caches.delete(DC_NAME) : Promise.resolve(); };
 const dcTeacher = () => { try { return !!PW; } catch (e) { return false; } };
 function api(fn, ...args) {
@@ -973,14 +975,21 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 function modal(html, wide) { modalRoot.innerHTML = '<div class="modal"><div class="card' + (wide ? ' wide' : '') + '">' + html + '</div></div>'; return modalRoot.firstChild; }
 function closeModal() { modalRoot.innerHTML = ''; }
 /* ---------- Install as a phone app (PWA) — pages stay on the phone, open fast even offline ---------- */
-var __pwaPrompt = null;
+var __pwaPrompt = window.__pwaPrompt || null; // may already be caught in <head>
 try {
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); __pwaPrompt = e; document.documentElement.classList.add('can-install'); });
-  window.addEventListener('appinstalled', function () { __pwaPrompt = null; document.documentElement.classList.add('app-installed'); try { toast('✅ অ্যাপ ইনস্টল হয়েছে'); } catch (x) {} });
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); __pwaPrompt = e; document.documentElement.classList.add('can-install'); if (PAGE_RAW === 'student') { store.del ? store.del('appIn') : store.set('appIn', false); } });
+  window.addEventListener('appinstalled', function () { __pwaPrompt = null; document.documentElement.classList.add('app-installed'); if (PAGE_RAW === 'student') store.set('appIn', true); const ib = document.getElementById('insBar'); if (ib) ib.remove(); try { toast('✅ অ্যাপ ইনস্টল হয়েছে'); } catch (x) {} });
 } catch (e) {}
 function appIsStandalone() { try { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { return false; } }
+const inSocialApp = () => /FBAN|FBAV|FB_IAB|Messenger|Instagram/i.test(navigator.userAgent);
+const inWebView = () => /; wv\)/.test(navigator.userAgent) && !inSocialApp();
+const installBar = () => appIsStandalone() || inWebView() || (store.get('appIn', false) && !__pwaPrompt) ? '' : '<div class="card" id="insBar" style="margin-bottom:14px;border-left:5px solid var(--teal2)"><button class="btn" type="button" data-tool="install" style="width:100%;justify-content:center;font-size:17px">📲 অ্যাপ ইনস্টল করো (১ চাপে)</button></div>';
 async function installApp() {
   if (appIsStandalone()) { toast('✅ অ্যাপ আগে থেকেই ইনস্টল করা আছে'); return; }
+  if (/android/i.test(navigator.userAgent) && inSocialApp()) { // Messenger/Facebook cannot install apps: reopen in Chrome
+    location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; return;
+  }
+  if (!__pwaPrompt && 'onbeforeinstallprompt' in window) { toast('⏳ প্রস্তুত হচ্ছে…'); for (let i = 0; i < 15 && !__pwaPrompt; i++) await new Promise(r => setTimeout(r, 200)); }
   if (__pwaPrompt) { try { __pwaPrompt.prompt(); const c = await __pwaPrompt.userChoice; __pwaPrompt = null; if (c && c.outcome === 'accepted') { document.documentElement.classList.add('app-installed'); return; } } catch (e) {} }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const steps = ios
@@ -1742,7 +1751,7 @@ const meCard = me.name && me.roll
 const notices = (SITE.notices || []).length ? '<div class="card notices"><h3>📢 নোটিশ বোর্ড</h3>' + SITE.notices.map(n => '<div class="nitem"><span class="small mute">' + esc(fmtTime(n.time)) + '</span><div>' + esc(n.text) + '</div></div>').join('') + '</div>' : '';
 // চলমান পরীক্ষা sits high on the page (right after the welcome card) so students see exams first
 const examsBlock = '<button class="card exam-entry" id="examsEntry"><span class="ee-ic">📝</span><span class="ee-tx"><b>চলমান পরীক্ষা</b><span class="small mute">' + exams.length + ' টি পরীক্ষা চালু আছে · দেখতে চাপো</span></span><span class="ee-go">পরীক্ষা দাও →</span></button>';
-app.innerHTML = '<div class="lift home7">' + welcome + (me.name && me.roll ? todayCardHtml(me, exams.length) : '') + meCard + examsBlock + toolsHtml() + notices +
+app.innerHTML = '<div class="lift home7">' + installBar() + welcome + (me.name && me.roll ? todayCardHtml(me, exams.length) : '') + meCard + examsBlock + toolsHtml() + notices +
 '<div class="sec" id="resSec"><h2>📊 আমার রেজাল্ট</h2></div><div class="card">' + (me.roll ? '<div id="lookOut"><p class="mute small">Loading…</p></div>'
 : '<p class="small mute" style="margin:0 0 12px">লিখিত উত্তর শিক্ষক পরে দেখবেন। Write your roll to see your marks.</p><form class="linkbox" id="lookF"><input type="text" id="lookRoll" placeholder="Your roll / ID" aria-label="Your roll"><button class="btn ghost">Show my marks</button></form><div id="lookOut"></div>') + '</div>' +
 teacherAbout() + '</div>';

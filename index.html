@@ -533,7 +533,7 @@ td.rnow-cell .rcell{outline:3px solid var(--ok)}
 .chips-ch:empty{display:none}.chap.whole .chap-h{background:rgba(245,158,11,.12)}.tag.chtag{background:rgba(15,118,110,.1);color:var(--teal)}.tag.chtag.whole{background:rgba(245,158,11,.15);color:#92400e}
 .resx{display:inline-block;margin-top:4px;font-size:13px;color:var(--ink)}.bld{align-items:flex-end}
 .qbtools{margin-bottom:16px}.qbf{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.qbf input[type=search]{flex:1;min-width:180px;margin:0}.qbf select{width:auto;margin:0}
-.qbq{margin-bottom:12px}.qbq .txt{margin:10px 0;font-weight:600}.qbn{color:var(--teal)}.qbmk{margin-left:auto;border:0;background:none;font-size:18px;opacity:.3;cursor:pointer}.qbmk.on{opacity:1}
+.qbq{margin-bottom:12px;content-visibility:auto;contain-intrinsic-size:auto 260px}.qbq .txt{margin:10px 0;font-weight:600}.qbn{color:var(--teal)}.qbmk{margin-left:auto;border:0;background:none;font-size:18px;opacity:.3;cursor:pointer}.qbmk.on{opacity:1}
 .qbo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}.qbopt{display:flex;gap:8px;align-items:center;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper,#fff);cursor:pointer;font:inherit;color:inherit}
 .qbopt i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--tint);flex:none;font-size:13px}.qbopt.ok{border-color:var(--ok);background:var(--okbg)}.qbopt.bad{border-color:var(--bad);background:var(--badbg)}
 .linkbtn{border:0;background:none;color:var(--teal);cursor:pointer;padding:8px 0;font:inherit}.qbq .exp{margin-top:10px}
@@ -772,6 +772,9 @@ gramList: [30 * DC_MIN, 0], gramPage: [7 * DC_DAY, 2], gramQs: [DC_DAY, 1], gram
 bookToc: [DC_DAY, 1], bookLesson: [DC_DAY, 3], qbCounts: [15 * DC_MIN, 0], qbList: [15 * DC_MIN, 2],
 listPdfs: [15 * DC_MIN, 0], getPdfQuestions: [DC_DAY, 1], listCourses: [15 * DC_MIN, 0], gbList: [30 * DC_MIN, 0], gbQs: [DC_DAY, 1]
 };
+const LOCK_MSG = 'আগে প্রোফাইল বানাও। শিক্ষক Accept করলেই এটা ব্যবহার করতে পারবে।';
+const LOCK_FNS = ['qbList', 'getPdfQuestions', 'gramPage', 'gramQs', 'gbQs', 'bookLesson', 'getCourse'];
+const isLocked = () => { try { return mode === 'student' && !!F().approval && !gateOK(); } catch (e) { return false; } };
 const DC_NAME = 'oe-data-v2', DC_STALE_MAX = 30 * DC_DAY, DC_MEM = {};
 const dcOpen = () => (typeof caches !== 'undefined' && location.protocol.startsWith('http')) ? caches.open(DC_NAME).catch(() => null) : Promise.resolve(null);
 async function dcGet(key) {
@@ -786,6 +789,7 @@ try { if (typeof caches !== 'undefined') caches.delete('oe-data-v1').catch(() =>
 window.oeClearDataCache = () => { Object.keys(DC_MEM).forEach(k => delete DC_MEM[k]); return typeof caches !== 'undefined' ? caches.delete(DC_NAME) : Promise.resolve(); };
 const dcTeacher = () => { try { return !!PW; } catch (e) { return false; } };
 function api(fn, ...args) {
+if (LOCK_FNS.includes(fn) && isLocked()) return Promise.reject(new Error(LOCK_MSG));
 const rule = DC_RULES[fn];
 if (!rule || dcTeacher() || (fn === 'gramQs' && args.length > 1)) return api0(fn, ...args);
 const key = location.origin + '/__oe_data/' + fn + '?' + encodeURIComponent(JSON.stringify(args.slice(0, rule[1])));
@@ -990,7 +994,12 @@ async function installApp() {
     location.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end'; return;
   }
   if (!__pwaPrompt && 'onbeforeinstallprompt' in window) { toast('⏳ প্রস্তুত হচ্ছে…'); for (let i = 0; i < 15 && !__pwaPrompt; i++) await new Promise(r => setTimeout(r, 200)); }
-  if (__pwaPrompt) { try { __pwaPrompt.prompt(); const c = await __pwaPrompt.userChoice; __pwaPrompt = null; if (c && c.outcome === 'accepted') { document.documentElement.classList.add('app-installed'); return; } } catch (e) {} }
+  if (__pwaPrompt) { try { __pwaPrompt.prompt(); const c = await __pwaPrompt.userChoice; __pwaPrompt = null; if (c && c.outcome === 'accepted') { document.documentElement.classList.add('app-installed'); } else toast('ইনস্টল বাতিল হয়েছে। চাইলে আবার বাটনে চাপো'); return; } catch (e) {} }
+  if ('onbeforeinstallprompt' in window) { // Chrome gives no install prompt when the app is already on this device
+    const phone = /android/i.test(navigator.userAgent);
+    const d = modal('<h3>✅ অ্যাপটি মনে হয় আগেই ইনস্টল করা আছে</h3><p style="margin:8px 0;line-height:1.8">' + (phone ? 'ফোনের অ্যাপ লিস্টে <b>Exam</b> খুঁজে চাপো।' : 'উপরে ঠিকানার ডান পাশে <b>Open in app</b> এ চাপো, অথবা কম্পিউটারের Start মেনুতে <b>Exam</b> লিখে খোঁজো।') + '</p><p class="small mute" style="margin:0;line-height:1.8">অ্যাপ না পেলে পেজ রিফ্রেশ করে আবার বাটনে চাপো, অথবা ব্রাউজারের <b>⋮</b> মেনু থেকে <b>' + (phone ? 'Add to Home screen' : 'Install') + '</b> বেছে নাও।</p><div class="row" style="margin-top:12px"><button class="btn" id="iok">বুঝেছি</button></div>');
+    d.querySelector('#iok').onclick = closeModal; return;
+  }
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const steps = ios
     ? '<ol style="margin:8px 0 0;padding-left:20px;line-height:2"><li>নিচের <b>Share</b> (⬆️) বাটনে চাপো</li><li><b>Add to Home Screen</b> সিলেক্ট করো</li><li><b>Add</b> চাপো</li></ol>'
@@ -1267,6 +1276,16 @@ el.innerHTML = '<div class="wrap oe-lock-in"><span class="oe-lock-i">🔒</span>
 const r = el.querySelector('#oeLockR'); if (r) r.onclick = async () => { r.disabled = true; r.textContent = '⏳…'; const m = await gateRefresh(); if (gateOK()) { confetti(); toast('🎉 শিক্ষক Accept করেছেন! স্বাগতম, ' + (m.name || '')); paintLock(); } else { r.disabled = false; r.textContent = '🔄 চেক করো'; toast('এখনো অনুমোদন হয়নি'); } };
 const p = el.querySelector('#oeLockP'); if (p) p.onclick = () => navGo('profile');
 }
+// until the teacher accepts: pages, tabs and lists can be opened and looked at, but nothing inside a feature page can be used
+const LOCK_PAGES = ['pdf', 'course', 'practice', 'qbank', 'english', 'study', 'memo'];
+['click', 'submit', 'change'].forEach(t => app.addEventListener(t, e => {
+if (!isLocked() || !LOCK_PAGES.includes(NAV_ON)) return;
+const el = e.target;
+if (t === 'click' && el.closest('.tab,.prtab,.sect,.subc,[data-home],[data-nav]')) return;
+const use = t !== 'click' || el.closest('button,a,input,textarea,select,summary,label') || getComputedStyle(el).cursor === 'pointer';
+e.preventDefault(); e.stopImmediatePropagation();
+if (use) showLock(LOCK_MSG);
+}, true));
 let LOCK_AT = 0;
 function showLock(msg) {
 if (Date.now() - LOCK_AT < 1500 || document.querySelector('.modal')) return; LOCK_AT = Date.now();
@@ -2103,7 +2122,7 @@ let T = { data: null, tab: 'overview', examSel: '' };
 
 async function teacherHome() {
 stopTimer(); slimHero();
-if (PW) { try { await api('teacherLogin', PW); return loadDash(); } catch (e) { PW = ''; ss.del('pw'); } }
+if (PW) { loading('Loading your exams…'); try { T.data = await api('teacherData', PW); document.getElementById('logout').classList.remove('hide'); return renderDash(); } catch (e) { PW = ''; ss.del('pw'); } } // one request instead of two
 loading();
 let has = false;
 try { has = await api('hasPassword'); } catch (e) { app.innerHTML = '<div class="notice err">' + esc(e.message) + '</div>'; return; }
@@ -2117,7 +2136,19 @@ catch (e) { const er = document.getElementById('lerr'); er.textContent = e.messa
 };
 }
 
+// show what is already here at once; redraw only if the server has something new and the teacher is not in the middle of something
+let SOFT_N = 0;
+async function softDash() {
+const n = ++SOFT_N, tab = T.tab, before = T.data; let touched = false; const mark = () => { touched = true; };
+app.addEventListener('input', mark, true); app.addEventListener('click', mark, true);
+try { const d = await api('teacherData', PW); if (n !== SOFT_N || T.data !== before || mode !== 'teacher' || !PW) return; const same = JSON.stringify(d) === JSON.stringify(before);
+if (same) return; if (T.tab === tab && !touched && !document.querySelector('.modal')) { const y = window.scrollY; T.data = d; renderDash(); window.scrollTo(0, y); }
+else if (T.tab === tab && !document.getElementById('softNew')) { const b = document.createElement('button'); b.id = 'softNew'; b.className = 'btn sm warm'; b.textContent = '🔄 নতুন তথ্য এসেছে, দেখতে চাপুন'; b.style.marginBottom = '10px'; b.onclick = () => { T.data = d; renderDash(); }; const p = document.getElementById('pane'); if (p) p.before(b); } }
+catch (e) { if (n === SOFT_N && T.tab === tab) toast(e.message); }
+finally { app.removeEventListener('input', mark, true); app.removeEventListener('click', mark, true); }
+}
 async function loadDash(keep) {
+SOFT_N++;
 document.getElementById('logout').classList.remove('hide');
 if (!keep) loading('Loading your exams…');
 try { T.data = await api('teacherData', PW); } catch (e) { app.innerHTML = '<div class="notice err">' + esc(e.message) + '</div>'; return; }
@@ -2139,7 +2170,7 @@ const tabs = [['overview', '🏠 Dashboard'], ['exams', '📋 My exams'], ['new'
 const instBar = appIsStandalone() ? '' : '<div class="row" style="justify-content:flex-end;margin:0 0 8px"><button class="btn sm" id="tInstall" type="button">📲 অ্যাপ ইনস্টল করো</button></div>';
 app.innerHTML = '<div class="lift">' + instBar + '<div class="tabs">' + tabs.map(([k, l]) => '<button class="tab' + (T.tab === k ? ' on' : '') + '" data-tab="' + k + '">' + l + '</button>').join('') + '</div><div id="pane"></div></div>';
 const tiBtn = document.getElementById('tInstall'); if (tiBtn) tiBtn.onclick = installApp;
-app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { T.tab = b.dataset.tab; if (T.tab === 'new') { T.editing = null; renderDash(); } else if (T.tab === 'settings' || T.tab === 'ai' || T.tab === 'control' || T.tab === 'overview' || T.tab === 'qbank' || T.tab === 'books' || T.tab === 'gram') renderDash(); else loadDash(true); });
+app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { T.tab = b.dataset.tab; if (T.tab === 'new') { T.editing = null; renderDash(); } else if (T.tab === 'settings' || T.tab === 'ai' || T.tab === 'control' || T.tab === 'overview' || T.tab === 'qbank' || T.tab === 'books' || T.tab === 'gram') renderDash(); else { renderDash(); softDash(); } });
 if (T.tab === 'overview') paneOverview(); else if (T.tab === 'courses') paneCourses(); else if (T.tab === 'exams') paneExams(); else if (T.tab === 'new') paneEditor(); else if (T.tab === 'settings') paneSettings(); else if (T.tab === 'students') paneStudents(); else if (T.tab === 'ai') paneAI(); else if (T.tab === 'pdfs') paneTPdfs(); else if (T.tab === 'control') paneControl(); else if (T.tab === 'qbank') paneQBank(); else if (T.tab === 'books') paneBooks(); else if (T.tab === 'gram') paneGram(); else paneResults();
 }
 
@@ -2302,9 +2333,13 @@ const qbNewIds = r => { if (r && Array.isArray(r.ids)) QB_NEW = QB_NEW.concat(r.
 const qbAddedN = r => (r && typeof r === 'object') ? (r.added || 0) : (Number(r) || 0);
 const qbSkipN = r => (r && typeof r === 'object') ? (r.skipped || 0) : 0;
 // add many questions without a limit: split into batches so the server never times out; onP(done,total)
+// one slow or busy answer from the server must not stop a big job (adding again is safe: the server skips duplicates)
+async function qbRetry(run) {
+for (let k = 0; ; k++) { try { return await run(); } catch (e) { if (k >= 2 || /password|সঠিক MCQ/i.test(e.message)) throw e; await new Promise(r => setTimeout(r, 1500 * (k + 1))); } }
+}
 async function qbAddChunked(qs, m, onP) {
 let added = 0, skipped = 0; const B = 200;
-for (let i = 0; i < qs.length; i += B) { const part = qs.slice(i, i + B); const r = await api('qbAdd', PW, m, part); added += qbAddedN(r); skipped += qbSkipN(r); qbNewIds(r); if (onP) onP(Math.min(i + B, qs.length), qs.length); }
+for (let i = 0; i < qs.length; i += B) { const part = qs.slice(i, i + B); const r = await qbRetry(() => api('qbAdd', PW, m, part)); added += qbAddedN(r); skipped += qbSkipN(r); qbNewIds(r); if (onP) onP(Math.min(i + B, qs.length), qs.length); }
 return { added, skipped };
 }
 
@@ -2933,7 +2968,7 @@ if (!counts) { app.innerHTML = '<div class="lift"><div class="card"><div class="
 else freshC.then(c => { if (NAV_ON === 'qbank' && JSON.stringify(c) !== JSON.stringify(counts)) { counts = c; drawTop(); if (sub) load(); } }).catch(() => {});
 let sel = store.get('qbsec', null) || classSection(me.cls) || 'ssc', sub = store.get('qbsub', '');
 if (sub && !secSubs(sel).includes(sub)) sub = '';
-let list = [], chf = 'all', board = '', year = '', srcF = '', q = '', marks = new Set(store.get('qbmark', [])), onlyMark = false, shown = QB_PAGE;
+let list = [], chf = 'all', board = '', year = '', srcF = '', q = '', marks = new Set(store.get('qbmark', [])), onlyMark = false, shown = QB_PAGE, qqT = 0, drawN = 0;
 app.innerHTML = '<div class="lift"><div class="sects" id="qsects"></div><div class="subs" id="qsubs"></div><div id="qtools"></div><div id="qlist"></div></div>';
 const cnt = (sec, sb) => Object.keys(counts || {}).reduce((a, k) => { const [x, y] = k.split('|'); return a + ((!sec || secKey(x) === sec) && (!sb || subKey(y) === sb) ? counts[k] : 0); }, 0);
 const drawTop = () => {
@@ -2957,7 +2992,7 @@ document.getElementById('qtools').innerHTML = !sub ? '<div class="sec"><h2>' + e
 '<div class="row" style="justify-content:space-between;align-items:center;margin-top:10px;gap:8px"><span class="small" id="qn"></span><button class="btn warm" id="qex">📝 এগুলো দিয়ে পরীক্ষা দাও</button></div></div>';
 const w = id => document.getElementById(id);
 if (w('qch')) w('qch').onclick = e => { const b = e.target.closest('[data-ch]'); if (b) { chf = b.dataset.ch; shown = QB_PAGE; drawTools(); drawList(); } };
-if (w('qq')) w('qq').oninput = e => { q = e.target.value.trim().toLowerCase(); shown = QB_PAGE; drawList(); };
+if (w('qq')) w('qq').oninput = e => { clearTimeout(qqT); qqT = setTimeout(() => { q = e.target.value.trim().toLowerCase(); shown = QB_PAGE; drawList(); }, 220); };
 if (w('qbd')) w('qbd').onchange = e => { board = e.target.value; shown = QB_PAGE; drawList(); };
 if (w('qyr')) w('qyr').onchange = e => { year = e.target.value; shown = QB_PAGE; drawList(); };
 if (w('qsrc')) w('qsrc').onchange = e => { srcF = e.target.value; shown = QB_PAGE; drawList(); };
@@ -2970,11 +3005,18 @@ const card = (x, i) => '<div class="card qbq" data-id="' + esc(x.id) + '"><div c
 '<div class="txt">' + esc(x.q) + '</div><div class="qbo">' + x.opts.map((o, k) => '<button class="qbopt" data-k="' + k + '"><i>' + 'কখগঘঙচ'[k] + '</i>' + esc(o) + '</button>').join('') + '</div>' +
 '<button class="linkbtn small" data-show="1">👁 উত্তর দেখো</button><div class="exp hide"><b>✓ সঠিক উত্তর: ' + 'কখগঘঙচ'[x.correct] + ') ' + esc(x.opts[x.correct] || '') + '</b>' + (x.exp ? '<div>' + esc(x.exp) + '</div>' : '') + (x.from ? '<div class="small mute">উৎস: ' + esc(x.from) + '</div>' : '') + '</div></div>';
 const drawList = () => {
-const f = filtered(), n = document.getElementById('qn'); if (n) n.textContent = f.length + ' টি প্রশ্ন';
-document.getElementById('qlist').innerHTML = !sub ? '' : !f.length ? '<div class="card empty">' + (list.length ? 'এই ফিল্টারে কোনো প্রশ্ন নেই।' : 'এই বিষয়ে এখনো প্রশ্ন যোগ হয়নি। শিক্ষক যোগ করলে এখানে দেখবে।') + '</div>'
-: f.slice(0, shown).map(card).join('') + (f.length > shown ? '<button class="btn ghost" id="qmore" style="width:100%">⬇ আরো ' + Math.min(QB_PAGE, f.length - shown) + 'টা দেখাও (বাকি ' + (f.length - shown) + ')</button><button class="btn ghost" id="qall" style="width:100%;margin-top:8px">📜 সব ' + f.length + 'টা একসাথে দেখাও</button>' : '');
-const m = document.getElementById('qmore'); if (m) m.onclick = () => { shown += QB_PAGE; drawList(); };
-const qa = document.getElementById('qall'); if (qa) qa.onclick = () => { shown = 1e6; drawList(); };
+const f = filtered(), n = document.getElementById('qn'), box = document.getElementById('qlist'), my = ++drawN; if (!box) return; if (n) n.textContent = f.length + ' টি প্রশ্ন';
+if (!sub || !f.length) { box.innerHTML = !sub ? '' : '<div class="card empty">' + (list.length ? 'এই ফিল্টারে কোনো প্রশ্ন নেই।' : 'এই বিষয়ে এখনো প্রশ্ন যোগ হয়নি। শিক্ষক যোগ করলে এখানে দেখবে।') + '</div>'; return; }
+box.innerHTML = '<div id="qrows"></div><div id="qfoot"></div>';
+const rows = box.firstChild, foot = box.lastChild; let at = 0;
+// new questions are added below the old ones, so nothing jumps and given answers stay
+const add = k => { rows.insertAdjacentHTML('beforeend', f.slice(at, at + k).map((x, i) => card(x, at + i)).join('')); at = Math.min(f.length, at + k); };
+const paintFoot = () => {
+foot.innerHTML = f.length > at ? '<button class="btn ghost" id="qmore" style="width:100%">⬇ আরো ' + Math.min(QB_PAGE, f.length - at) + 'টা দেখাও (বাকি ' + (f.length - at) + ')</button><button class="btn ghost" id="qall" style="width:100%;margin-top:8px">📜 সব ' + f.length + 'টা একসাথে দেখাও</button>' : '';
+const m = document.getElementById('qmore'); if (m) m.onclick = () => { add(QB_PAGE); shown = at; paintFoot(); };
+const qa = document.getElementById('qall'); if (qa) qa.onclick = () => { shown = 1e6; foot.innerHTML = ''; const step = () => { if (my !== drawN || !document.body.contains(rows)) return; add(80); if (at < f.length) setTimeout(step, 16); }; step(); };
+};
+add(Math.max(QB_PAGE, Math.min(shown, 300))); paintFoot();
 };
 // questions are saved on the phone (localStorage), per subject, with the count they were saved at.
 // next time: show them straight from the phone, and ask the server ONLY if the teacher's count changed — so practice loads fast with almost no server load.
@@ -3026,7 +3068,7 @@ pane.innerHTML = '<div class="card" style="margin-bottom:18px"><h2>🗂 প্�
 const g = id => document.getElementById(id);
 const meta = () => ({ section: g('qbSec').value, subj: g('qbSub').value, chapter: g('qbCh').value, board: g('qbBd').value.trim(), year: g('qbYr').value.trim(), sectionLabel: secLabel(g('qbSec').value), subjLabel: subLabel(g('qbSub').value) });
 const keepSt = () => { const m = meta(); Object.assign(st, { sec: m.section, sub: m.subj, ch: m.chapter, board: m.board, year: m.year }); };
-const msg = (t, bad) => { g('qbMsg').innerHTML = '<p class="notice' + (bad ? ' err' : '') + '" style="margin-top:12px">' + esc(t) + '</p>'; };
+const msg = (t, bad) => { const mb = g('qbMsg'); if (!mb) return; mb.innerHTML = '<p class="notice' + (bad ? ' err' : '') + '" style="margin-top:12px">' + esc(t) + '</p>'; };
 g('qbSec').onchange = e => { g('qbSub').innerHTML = subOptions(e.target.value, secSubs(e.target.value)[0]); keepSt(); drawList(); };
 g('qbSub').onchange = () => { keepSt(); drawList(); };
 g('qbHow').onclick = e => { const b = e.target.closest('[data-how]'); if (b) { keepSt(); st.how = b.dataset.how; paneQBank(); } };
@@ -3035,7 +3077,10 @@ const addBulkText = async (text, m, pfx) => {
 const pr = qbParseTagged(text);
 if (!pr.qs.length) throw new Error('কোনো প্রশ্ন বোঝা যায়নি। নিয়ম মতো লিখুন।');
 const nCh = new Set(pr.qs.map(q => q.ch).filter(Boolean)).size;
-const r = await qbAddChunked(pr.qs, m, (done, total) => { if (total > 200) msg((pfx || '') + '⏳ যোগ হচ্ছে… ' + done + '/' + total); });
+if (pr.qs.length > 200) msg((pfx || '') + '⏳ যোগ হচ্ছে… 0/' + pr.qs.length);
+let doneN = 0, r;
+try { r = await qbAddChunked(pr.qs, m, (done, total) => { doneN = done; if (total > 200) msg((pfx || '') + '⏳ যোগ হচ্ছে… ' + done + '/' + total); }); }
+catch (e) { throw new Error(e.message + (doneN ? ' · ' + pr.qs.length + 'টার মধ্যে ' + doneN + 'টা পাঠানো হয়েছে। একই প্রশ্নগুলো আবার দিন, আগেরগুলো দুবার যোগ হবে না।' : '')); }
 if (pr.noAns) toast('⚠ ' + pr.noAns + 'টা প্রশ্নে উত্তর পাওয়া যায়নি, প্রথম অপশন ধরা হয়েছে');
 return { n: r.added, skipped: r.skipped, nCh };
 };
@@ -3069,8 +3114,26 @@ const box = g('qbList'); if (!box) return; box.innerHTML = '<div class="skel"></
 let l; try { l = await api('qbList', st.sec, st.sub); } catch (e) { box.innerHTML = '<p class="notice err">' + esc(e.message) + '</p>'; return; }
 if (!l.length) { box.innerHTML = '<div class="empty">এই বিষয়ে এখনো কোনো প্রশ্ন নেই।</div>'; return; }
 const own = l.filter(x => !String(x.id).startsWith('p:'));
-box.innerHTML = '<p class="small mute" style="margin:0 0 8px">মোট ' + l.length + 'টা (ব্যাংকে ' + own.length + ', PDF থেকে ' + (l.length - own.length) + ')। PDF এর প্রশ্ন বদলাতে PDF ট্যাবে যান।</p>' + (own.length ? '<div class="row" style="gap:8px;margin-bottom:8px"><button class="btn sm ghost" id="qbAll">সব বাছাই</button><button class="btn sm danger" id="qbDel">🗑 বাছাই করা মুছে ফেলো</button></div>' : '') +
-'<div class="scroll"><table class="stack"><thead><tr><th></th><th>প্রশ্ন</th><th>অধ্যায়</th><th>বোর্ড/সাল</th><th>উৎস</th></tr></thead><tbody>' + l.slice(0, 300).map(x => '<tr><td>' + (String(x.id).startsWith('p:') ? '' : '<input type="checkbox" data-qid="' + esc(x.id) + '">') + '</td><td data-l="প্রশ্ন">' + esc(x.q.slice(0, 140)) + '<div class="small mute">✓ ' + esc(x.opts[x.correct] || '') + '</div></td><td data-l="অধ্যায়">' + qbChLabel(x.ch, x.chname) + '</td><td data-l="বোর্ড/সাল">' + esc([x.board, x.year].filter(Boolean).join(' ') || '—') + '</td><td data-l="উৎস">' + (QB_SRC[x.src] || '') + (store.get('aiUndo', {})[x.id] ? ' <span class="tag open" title="AI ঠিক করেছে">🤖 AI ঠিক করেছে</span>' : '') + (String(x.id).startsWith('p:') ? '' : ' <button class="btn sm ghost" data-qe="' + esc(x.id) + '">✏️ Edit</button><button class="btn sm danger" data-qx="' + esc(x.id) + '" aria-label="মুছুন">🗑</button>') + '</td></tr>').join('') + '</tbody></table></div>';
+const isOwn = x => !String(x.id).startsWith('p:');
+const undoIds = store.get('aiUndo', {}), picked = new Set();
+let tq = '', tch = 'all', tShown = 0;
+const chAll = [...new Set(l.map(x => x.ch || 'x'))].sort((a, b) => (a === 'x') - (b === 'x') || +a - +b);
+const match = () => l.filter(x => (tch === 'all' || (x.ch || 'x') === tch) && (!tq || (x.q + ' ' + x.opts.join(' ')).toLowerCase().includes(tq)));
+const rowHtml = x => '<tr><td>' + (isOwn(x) ? '<input type="checkbox" data-qid="' + esc(x.id) + '"' + (picked.has(String(x.id)) ? ' checked' : '') + '>' : '') + '</td><td data-l="প্রশ্ন">' + esc(x.q.slice(0, 140)) + '<div class="small mute">✓ ' + esc(x.opts[x.correct] || '') + '</div></td><td data-l="অধ্যায়">' + qbChLabel(x.ch, x.chname) + '</td><td data-l="বোর্ড/সাল">' + esc([x.board, x.year].filter(Boolean).join(' ') || '—') + '</td><td data-l="উৎস">' + (QB_SRC[x.src] || '') + (undoIds[x.id] ? ' <span class="tag open" title="AI ঠিক করেছে">🤖 AI ঠিক করেছে</span>' : '') + (isOwn(x) ? ' <button class="btn sm ghost" data-qe="' + esc(x.id) + '">✏️ Edit</button><button class="btn sm danger" data-qx="' + esc(x.id) + '" aria-label="মুছুন">🗑</button>' : '') + '</td></tr>';
+box.innerHTML = '<p class="small mute" style="margin:0 0 8px">মোট ' + l.length + 'টা (ব্যাংকে ' + own.length + ', PDF থেকে ' + (l.length - own.length) + ')। PDF এর প্রশ্ন বদলাতে PDF ট্যাবে যান।</p>' +
+'<div class="f2" style="margin-bottom:8px"><input type="text" id="tqQ" placeholder="🔍 প্রশ্ন খুঁজুন…" aria-label="প্রশ্ন খুঁজুন"><select id="tqC" aria-label="অধ্যায়"><option value="all">সব অধ্যায়</option>' + chAll.map(c => '<option value="' + esc(c) + '">' + qbChLabel(c === 'x' ? '' : c) + '</option>').join('') + '</select></div>' +
+(own.length ? '<div class="row" style="gap:8px;margin-bottom:8px"><button class="btn sm ghost" id="qbAll">সব বাছাই</button><button class="btn sm ghost" id="qbNone">বাছাই বাতিল</button><button class="btn sm danger" id="qbDel">🗑 বাছাই করা মুছে ফেলো</button></div>' : '') +
+'<div class="scroll"><table class="stack"><thead><tr><th></th><th>প্রশ্ন</th><th>অধ্যায়</th><th>বোর্ড/সাল</th><th>উৎস</th></tr></thead><tbody id="tqB"></tbody></table></div><button class="btn ghost" id="tqMore" style="width:100%;margin-top:8px"></button>';
+const pickInfo = () => { const n = match().filter(isOwn).length, a = g('qbAll'), d1 = g('qbDel'); if (a) a.textContent = 'সব বাছাই (' + n + 'টা)'; if (d1) d1.textContent = '🗑 বাছাই করা মুছে ফেলো' + (picked.size ? ' (' + picked.size + 'টা)' : ''); };
+const moreRows = reset => {
+const f = match(), tb = g('tqB'), mo = g('tqMore'); if (!tb) return;
+if (reset) { tShown = 0; tb.innerHTML = ''; }
+tb.insertAdjacentHTML('beforeend', f.slice(tShown, tShown + 100).map(rowHtml).join('')); tShown = Math.min(f.length, tShown + 100);
+mo.classList.toggle('hide', tShown >= f.length); mo.textContent = '⬇ আরো দেখাও (বাকি ' + (f.length - tShown) + 'টা)'; pickInfo();
+};
+g('tqMore').onclick = () => moreRows();
+let tqT = 0; g('tqQ').oninput = e => { clearTimeout(tqT); tqT = setTimeout(() => { tq = e.target.value.trim().toLowerCase(); moreRows(true); }, 220); };
+g('tqC').onchange = e => { tch = e.target.value; moreRows(true); };
 // ✏️ chapter names (shown to students instead of just "অধ্যায় ৩")
 const chs = [...new Set(l.map(x => x.ch).filter(c => /^\d+$/.test(c)))].sort((a, b) => a - b);
 if (chs.length) {
@@ -3081,9 +3144,12 @@ chs.map(c => '<div class="row" style="gap:8px;flex-wrap:nowrap;align-items:cente
 g('chnSave').onclick = async ev => { const m = {}; box.querySelectorAll('[data-chn]').forEach(i => { m[i.dataset.chn] = i.value.trim(); }); ev.target.disabled = true; try { await api('setChapterNames', PW, st.sec, st.sub, m); toast('✓ অধ্যায়ের নাম Save হয়েছে'); drawList(); } catch (e) { toast(e.message); ev.target.disabled = false; } };
 }
 // 🗑 delete: one question, a whole chapter, or the ticked ones (always asks first)
-const askDel = (ids, what) => { if (!ids.length) return toast('মোছার মতো প্রশ্ন নেই'); const m = modal('<h3>🗑 ' + what + ' মুছবেন?</h3><p class="mute">' + ids.length + 'টা প্রশ্ন প্রশ্ন ব্যাংক থেকে মুছে যাবে। এটা আর ফেরত আনা যাবে না।</p><div class="row"><button class="btn danger" id="yes">হ্যাঁ, মুছে ফেলো</button><button class="btn ghost" id="no">Cancel</button></div>'); m.querySelector('#no').onclick = closeModal; m.querySelector('#yes').onclick = async () => { closeModal(); try { const n = await api('qbDelete', PW, ids); toast('🗑 ' + n + 'টা মুছে ফেলা হয়েছে'); store.del('qbc'); drawList(); } catch (e) { toast(e.message); } }; };
-box.querySelectorAll('[data-qx]').forEach(b => b.onclick = () => askDel([b.dataset.qx], 'এই প্রশ্নটি'));
-const delC = box.querySelector('#qbDel'); if (delC) delC.onclick = () => askDel([...box.querySelectorAll('[data-qid]:checked')].map(c => c.dataset.qid), 'বাছাই করা প্রশ্ন');
+const askDel = (ids, what) => { if (!ids.length) return toast('মোছার মতো প্রশ্ন নেই'); const m = modal('<h3>🗑 ' + what + ' মুছবেন?</h3><p class="mute">' + ids.length + 'টা প্রশ্ন প্রশ্ন ব্যাংক থেকে মুছে যাবে। এটা আর ফেরত আনা যাবে না।</p><div class="row"><button class="btn danger" id="yes">হ্যাঁ, মুছে ফেলো</button><button class="btn ghost" id="no">Cancel</button></div>'); m.querySelector('#no').onclick = closeModal; m.querySelector('#yes').onclick = async () => { closeModal(); let n = 0, at = 0;
+try { for (at = 0; at < ids.length; at += 100) { if (ids.length > 100) msg('⏳ মোছা হচ্ছে… ' + at + '/' + ids.length + ' (পেজ বন্ধ করবেন না)'); n += Number(await qbRetry(() => api('qbDelete', PW, ids.slice(at, at + 100)))) || 0; }
+if (ids.length > 100) msg('✓ ' + n + 'টা প্রশ্ন মুছে ফেলা হয়েছে'); toast('🗑 ' + n + 'টা মুছে ফেলা হয়েছে'); }
+catch (e) { msg(e.message + (at ? ' · ' + at + 'টা পর্যন্ত মোছা হয়েছে, বাকিগুলো আবার বাছাই করে মুছুন।' : ''), true); }
+store.del('qbc'); if (g('qbList')) drawList(); }; };
+const delC = box.querySelector('#qbDel'); if (delC) delC.onclick = () => askDel([...picked], 'বাছাই করা প্রশ্ন');
 box.querySelectorAll('[data-chdel]').forEach(b => b.onclick = () => askDel(own.filter(x => x.ch === b.dataset.chdel).map(x => x.id), 'অধ্যায় ' + bnNum(+b.dataset.chdel) + ' এর সব প্রশ্ন'));
 // 🤖 AI check: finds wrong answers / typos; the teacher applies each fix (or all) with one tap
 if (own.length) {
@@ -3107,7 +3173,7 @@ items.map(x => '<div class="card aiFix" data-id="' + esc(x.id) + '" style="margi
 '<div class="row" style="margin-top:8px;gap:8px">' + (x.done ? '<button class="btn sm ghost" data-undo="' + esc(x.id) + '">↩ আগের মতো করো</button>' : '') + '<button class="btn sm ghost" data-ed="' + esc(x.id) + '">✏️ নিজে Edit</button><button class="btn sm danger" data-dl="' + esc(x.id) + '">🗑 মুছুন</button>' + (x.err ? '<span class="small" style="color:var(--bad)">' + esc(x.err) + '</span>' : '') + '</div></div>').join('') +
 (r.next ? '<button class="btn sm ghost moreChk">➕ পরের ৪০টা চেক করো</button>' : ''));
 outB.querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => { const id = b.dataset.undo, u = UNDO(); if (!u[id]) return; b.disabled = true; try { await api('qbEdit', PW, id, u[id]); delete u[id]; store.set('aiUndo', u); toast('↩ আগের মতো করা হয়েছে'); b.closest('.aiFix').style.opacity = .55; b.replaceWith(Object.assign(document.createElement('b'), { textContent: '↩ আগের প্রশ্ন ফেরত আনা হয়েছে' })); } catch (e) { toast(e.message); b.disabled = false; } });
-outB.querySelectorAll('[data-ed]').forEach(b => b.onclick = async () => { await drawList(); const e = box.querySelector('[data-qe="' + b.dataset.ed + '"]'); if (e) e.click(); });
+outB.querySelectorAll('[data-ed]').forEach(b => b.onclick = async () => { await drawList(); if (box._edit) box._edit(b.dataset.ed); });
 outB.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => askDel([b.dataset.dl], 'এই প্রশ্নটি'));
 const mc = outB.querySelector('.moreChk'); if (mc) mc.onclick = () => { mc.remove(); runChk(r.next, ids); };
 if (ids && r.next) { mc && mc.remove(); runChk(r.next, ids); return; } // new uploads: keep going by itself
@@ -3118,8 +3184,8 @@ if (QB_NEW.length && SITE.aiOn) { const ids = QB_NEW; QB_NEW = []; outB.innerHTM
 else QB_NEW = [];
 }
 // ✏️ edit one question right here
-box.querySelectorAll('[data-qe]').forEach(b => b.onclick = () => {
-const x = l.find(y => String(y.id) === b.dataset.qe); if (!x) return;
+const editQ = box._edit = qid => {
+const x = l.find(y => String(y.id) === qid); if (!x) return;
 const m = modal('<h3>✏️ প্রশ্ন Edit</h3><label>প্রশ্ন</label><textarea id="qeQ" rows="3">' + esc(x.q) + '</textarea>' +
 '<label style="margin-top:8px">অপশন (সঠিকটায় টিক দিন)</label>' + [0, 1, 2, 3, 4, 5].map(i => '<div class="row" style="gap:8px;flex-wrap:nowrap;margin-top:6px"><input type="radio" name="qeC" value="' + i + '"' + (x.correct === i ? ' checked' : '') + ' style="width:auto"><input type="text" class="qeO" value="' + esc(x.opts[i] || '') + '" placeholder="অপশন ' + (i + 1) + (i > 3 ? ' (optional)' : '') + '"></div>').join('') +
 '<div class="f2" style="margin-top:8px"><div><label>অধ্যায় নম্বর</label><input type="text" id="qeCh" inputmode="numeric" value="' + esc(x.ch) + '"></div></div><label style="margin-top:8px">ব্যাখ্যা (optional)</label><textarea id="qeE" rows="2">' + esc(x.exp || '') + '</textarea>' +
@@ -3133,8 +3199,13 @@ ev.target.disabled = true;
 try { await api('qbEdit', PW, x.id, { q: m.querySelector('#qeQ').value.trim(), opts, correct: map[ci], exp: m.querySelector('#qeE').value.trim(), ch: m.querySelector('#qeCh').value.trim() }); closeModal(); toast('✓ প্রশ্ন Save হয়েছে'); drawList(); }
 catch (e) { toast(e.message); ev.target.disabled = false; }
 };
-});
-const a = g('qbAll'); if (a) a.onclick = () => box.querySelectorAll('[data-qid]').forEach(c => c.checked = true);
+};
+const tb = g('tqB');
+tb.onclick = e => { const x = e.target.closest('[data-qx]'), ed = e.target.closest('[data-qe]'); if (x) askDel([x.dataset.qx], 'এই প্রশ্নটি'); else if (ed) editQ(ed.dataset.qe); };
+tb.onchange = e => { const c = e.target.closest('[data-qid]'); if (!c) return; c.checked ? picked.add(c.dataset.qid) : picked.delete(c.dataset.qid); pickInfo(); };
+const tick = () => { tb.querySelectorAll('[data-qid]').forEach(c => { c.checked = picked.has(c.dataset.qid); }); pickInfo(); };
+if (g('qbAll')) { g('qbAll').onclick = () => { match().filter(isOwn).forEach(x => picked.add(String(x.id))); tick(); }; g('qbNone').onclick = () => { picked.clear(); tick(); }; }
+moreRows(true);
 };
 drawList();
 }
@@ -5472,7 +5543,7 @@ showNav(m === 'student'); siteReady.then(() => paintNav());
 const b = document.querySelector('.bar'); if (b) b.remove();
 closeModal();
 if (m === 'teacher') teacherHome(); else studentHome();
-if (m === 'student') { const me = getMe(); if (me && me.roll && me.token) _api('checkStudent', me.roll, me.token).then(c => { if (c && (c.blocked || c.status === 'blocked')) { BLOCKED = true; blockPage(); } }).catch(e => { if (e && /blocked by your teacher|block করে রেখেছেন|teacher has blocked/i.test(e.message || '')) { BLOCKED = true; blockPage(); } }); }
+if (m === 'student') { const me = getMe(); if (me && me.roll && me.token) _api('checkStudent', me.roll, me.token).then(c => { if (c && (c.blocked || c.status === 'blocked')) { BLOCKED = true; blockPage(); return; } const m2 = getMe(); if (c && c.status && m2.roll === me.roll && m2.status !== c.status) { m2.status = c.status; setMe(m2); paintLock(NAV_ON); if (c.status === 'ok' && F().approval) toast('🎉 শিক্ষক Accept করেছেন!'); } }).catch(e => { if (e && /blocked by your teacher|block করে রেখেছেন|teacher has blocked/i.test(e.message || '')) { BLOCKED = true; blockPage(); } }); }
 }
 modeSwitch.onclick = e => { const b = e.target.closest('[data-mode]'); if (b) { if (!LIVE && !REMOTE) location.hash = b.dataset.mode; go(b.dataset.mode); } };
 document.getElementById('home').onclick = e => { e.preventDefault(); go(mode); };

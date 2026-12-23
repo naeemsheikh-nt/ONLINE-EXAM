@@ -1,7 +1,7 @@
 {
  "name": "Online Exam — Teacher",
  "short_name": "Teacher",
- "id": "./",
+ "id": "oe-teacher",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

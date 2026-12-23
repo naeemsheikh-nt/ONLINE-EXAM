@@ -1,9 +1,9 @@
 // Online Exam service worker
-// - the app opens fast: page from the network if it answers within 3 s, otherwise the saved copy
+// - the app opens fast: page from the network if it answers within 1.2 s, otherwise the saved copy
 // - icons, fonts, KaTeX: saved on the phone after the first visit (no repeat downloads)
 // - study content saved by the page itself lives in 'oe-data-*' and is kept across updates
 // - exam answers, results and logins (POST to Apps Script) always go straight to the server
-const CACHE = 'oe-shell-202612211820';
+const CACHE = 'oe-shell-202612222300';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/student-192.png', './icons/student-512.png'];
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
     const net = fetch(req).then(r => { if (r && (r.ok || r.type === 'opaque')) c.put(req, r.clone()); return r; });
     if (isDoc) {
       // fresh page when the internet is good, saved page when it is slow or off
-      try { return await timeout(net, hit ? 3000 : 15000); }
+      try { return await timeout(net, hit ? 1200 : 15000); }
       catch (err) { if (hit) { net.catch(() => {}); return hit; } return net; }
     }
     if (hit) { net.catch(() => {}); return hit; } // assets: saved copy now, update quietly

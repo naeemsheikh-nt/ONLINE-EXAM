@@ -2062,11 +2062,12 @@ const meCard = me.name && me.roll
 const notices = (SITE.notices || []).length ? '<div class="card notices"><h3>📢 নোটিশ বোর্ড</h3>' + SITE.notices.map(n => '<div class="nitem"><span class="small mute">' + esc(fmtTime(n.time)) + '</span><div>' + esc(n.text) + '</div></div>').join('') + '</div>' : '';
 // চলমান পরীক্ষা sits high on the page (right after the welcome card) so students see exams first
 const examsBlock = '<button class="card exam-entry" id="examsEntry"><span class="ee-ic">📝</span><span class="ee-tx"><b>চলমান পরীক্ষা</b><span class="small mute">' + exams.length + ' টি পরীক্ষা চালু আছে · দেখতে চাপো</span></span><span class="ee-go">পরীক্ষা দাও →</span></button>';
-app.innerHTML = '<div class="lift home7">' + notices + (me.name && me.roll ? '' : welcome) + meCard + quoteHtml() + examsBlock + qbHomeHtml() + (me.name && me.roll ? todayCardHtml(me, exams.length) : '') + toolsHtml() +
+const run = runLive();
+app.innerHTML = '<div class="lift home7">' + runCard(run) + notices + (me.name && me.roll ? '' : welcome) + meCard + quoteHtml() + examsBlock + qbHomeHtml() + (me.name && me.roll ? todayCardHtml(me, exams.length) : '') + toolsHtml() +
 '<div class="sec" id="resSec"><h2>📊 আমার রেজাল্ট</h2></div><div class="card">' + (me.roll ? '<div id="lookOut"><p class="mute small">Loading…</p></div>'
 : '<p class="small mute" style="margin:0 0 12px">লিখিত উত্তর শিক্ষক পরে দেখবেন। Write your roll to see your marks.</p><form class="linkbox" id="lookF"><input type="text" id="lookRoll" placeholder="Your roll / ID" aria-label="Your roll"><button class="btn ghost">Show my marks</button></form><div id="lookOut"></div>') + '</div>' +
 teacherAbout() + installBar() + '</div>';
-wireTools(app); wireQbHome(); askInstall();
+wireTools(app); wireQbHome(); if (!runWire(run)) askInstall();
 { const ee = document.getElementById('examsEntry'); if (ee) ee.onclick = examsPage; }
 if (me.name && me.roll) fillStudyCheckin(me);
 app.querySelectorAll('[data-today]').forEach(b => b.onclick = () => { const g = b.dataset.today; if (g === 'exams') examsPage(); else navGo(g); });
@@ -2284,8 +2285,41 @@ function subLater(j) { subRun(j).done.then(() => toast('✅ "' + j.ex.title + '"
 window.addEventListener('online', () => Object.values(SUBS).forEach(s => s.wake()));
 setTimeout(() => { if (!inStudent()) return; const now = Date.now(), l = subBox().filter(j => now - j.t < SUB_KEEP); if (l.length !== subBox().length) store.set('outbox', l); l.forEach(subLater); }, 2500 + Math.random() * 2500);
 
-// the phone was off when a fixed-time exam ended: send what was written
-bootP.then(() => { if (!inStudent() || cleanupExam) return; Object.keys(localStorage).filter(k => k.startsWith('oe_run_')).forEach(k => { const key = k.slice(3), st = store.get(key, null); if (!st || !st.who || !st.till || srvNow() < st.till) return; const j = Object.assign({ k: key, ans: st.ans, away: st.away || 0, t: Date.now() }, st.who); subPut(j); store.del(key); subLater(j); }); });
+/* a call, a flat battery or the phone closing the app never ends an exam: the paper stays on the phone.
+   runLive() gives the student's unfinished exam; one whose time ran out meanwhile is sent with what was written */
+function runLive() {
+if (!inStudent() || cleanupExam) return null;
+let live = null; const roll = String(getMe().roll || '').toLowerCase();
+Object.keys(localStorage).filter(k => k.startsWith('oe_run_')).forEach(k => {
+const key = k.slice(3), st = store.get(key, null); if (!st || !st.who) return;
+const end = st.end || st.till || 0;
+if (end && srvNow() >= end) { const j = Object.assign({ k: key, ans: st.ans, away: st.away || 0, t: Date.now() }, st.who); subPut(j); store.del(key); subLater(j); return; }
+if (st.off || String(st.who.roll).toLowerCase() !== roll || (!end && srvNow() - (st.t0 || 0) > SUB_KEEP)) return;
+if (!live || (end || Infinity) < (live.end || Infinity)) live = { key, end, who: st.who, done: st.ans.filter(a => a != null && a !== '').length, n: st.ans.length };
+});
+Object.keys(localStorage).filter(k => k.startsWith('oe_pap_') && !localStorage.getItem('oe_' + k.slice(7))).forEach(k => localStorage.removeItem(k));
+return live;
+}
+// calls often cut the mobile data: the paper (questions only, no answers) waits on the phone too
+async function runPaper(id, more, key) {
+const cp = store.get(key, null) && store.get('pap_' + key, null);
+try { const ex = await openPaper(id, more, cp ? 1 : 5); const c = { ex: Object.assign({}, ex, { now: 0 }), skew: ex.now ? ex.now - Date.now() : 0 }; if (JSON.stringify(c).length < 8e5) store.set('pap_' + key, c); return ex; }
+catch (e) { if (!cp || (navigator.onLine && !NET_ERR.test(e.message))) throw e; return Object.assign({}, cp.ex, { now: Date.now() + cp.skew }); }
+}
+bootP.then(runLive);
+const runLeft = end => end ? 'সময় চলছে, আর ' + bnNum(Math.max(1, Math.ceil((end - srvNow()) / 60000))) + ' মিনিট বাকি' : 'সময়ের সীমা নেই';
+const runCard = r => r ? '<button class="card exam-entry" id="runGo"><span class="ee-ic">⏳</span><span class="ee-tx"><b>তোমার পরীক্ষা শেষ হয়নি</b><span class="small mute">' + esc(r.who.ex.title) + ' · ' + runLeft(r.end) + '</span></span><span class="ee-go">চালিয়ে যাও →</span></button>' : '';
+let RUN_ASKED = false; // the question comes once each time the app opens, the card stays
+function runWire(r) {
+if (!r) return false;
+const go = () => { RUN_ASKED = true; closeModal(); takeExam(r.who.id, r.who.name, r.who.roll).catch(e => toast(e.message)); };
+const b = document.getElementById('runGo'); if (b) b.onclick = go;
+if (RUN_ASKED || modalRoot.firstChild) return true; RUN_ASKED = true;
+if (r.end) { toast('ফিরে এসেছো 👍 তোমার পরীক্ষা আবার খুলছে…'); setTimeout(() => { if (!cleanupExam && inStudent()) go(); }, 60); return true; } // the clock is running: straight back to the paper
+const m = modal('<div style="text-align:center"><div style="font-size:44px">⏳</div><h3>তোমার পরীক্ষা এখনো চলছে</h3><p><b>' + esc(r.who.ex.title) + '</b><br>' + bnNum(r.done) + ' / ' + bnNum(r.n) + ' উত্তর ফোনে নিরাপদ আছে। ' + runLeft(r.end) + '।</p></div><div class="row" style="margin-top:14px"><button class="btn warm" id="rgo" style="flex:1">পরীক্ষা চালিয়ে যাও</button></div>');
+m.querySelector('#rgo').onclick = go;
+return true;
+}
 
 // the page a student sees while the answers travel; end(r) runs when they arrived
 function subScreen(j, auto, end) {
@@ -2313,13 +2347,13 @@ document.getElementById('retry').onclick = () => subScreen(j, auto, end); docume
 let examLeave = null; // set while an exam is open
 const exitGuard = e => { e.preventDefault(); e.returnValue = ''; };
 function askLeave(local, yes) {
-const m = modal('<div style="text-align:center"><div style="font-size:44px">⚠️</div><h3>' + (local ? 'প্র্যাকটিস থেকে বের হবে?' : 'পরীক্ষা থেকে বের হবে?') + '</h3><p>' + (local ? 'বের হলে এই প্র্যাকটিসের উত্তর জমা হবে না। পরে আবার শুরু করতে পারবে।' : 'বের হলে এই পরীক্ষা <b>আর দিতে পারবে না</b>। এখন পর্যন্ত যা উত্তর দিয়েছো, সেটাই জমা হবে।') + '</p></div><div class="row" style="margin-top:14px"><button class="btn warm" id="no" style="flex:1">' + (local ? 'প্র্যাকটিসে থাকি' : 'পরীক্ষায় থাকি') + '</button><button class="btn ghost" id="yes" style="flex:1">বের হই</button></div>');
+const m = modal('<div style="text-align:center"><div style="font-size:44px">⚠️</div><h3>' + (local ? 'প্র্যাকটিস থেকে বের হবে?' : 'পরীক্ষা থেকে বের হবে?') + '</h3><p>' + (local ? 'বের হলে এই প্র্যাকটিসের উত্তর জমা হবে না। পরে আবার শুরু করতে পারবে।' : 'বের হলে এই পরীক্ষা <b>আর দিতে পারবে না</b>। এখন পর্যন্ত যা উত্তর দিয়েছো, সেটাই জমা হবে।</p><p class="small mute">📞 কল এলে বা জরুরি কাজ থাকলে এখানে বের হতে হবে না। ফোনের Home চেপে কাজ সেরে আবার অ্যাপে ফিরে এসো, উত্তর থাকবে। শুধু সময় চলতে থাকবে।') + '</p></div><div class="row" style="margin-top:14px"><button class="btn warm" id="no" style="flex:1">' + (local ? 'প্র্যাকটিসে থাকি' : 'পরীক্ষায় থাকি') + '</button><button class="btn ghost" id="yes" style="flex:1">বের হই</button></div>');
 m.querySelector('#no').onclick = closeModal; m.querySelector('#yes').onclick = () => { closeModal(); yes(); };
 }
 
 // when an exam starts for everybody at the same minute the server can be busy: ask again a few times
-async function openPaper(id, more) {
-for (let i = 0; ; i++) { try { return await api('getExam', id, ...more); } catch (e) { if (i >= 5 || !navigator.onLine || !NET_ERR.test(e.message)) throw e; loading('সার্ভার একটু ব্যস্ত, আবার চেষ্টা করছি…'); await new Promise(r => setTimeout(r, 1000 + Math.random() * 3000)); } }
+async function openPaper(id, more, max = 5) {
+for (let i = 0; ; i++) { try { return await api('getExam', id, ...more); } catch (e) { if (i >= max || !navigator.onLine || !NET_ERR.test(e.message)) throw e; loading('সার্ভার একটু ব্যস্ত, আবার চেষ্টা করছি…'); await new Promise(r => setTimeout(r, 1000 + Math.random() * 3000)); } }
 }
 async function takeExam(id, name, roll, local) {
 slimHero();
@@ -2328,7 +2362,7 @@ if (wait) { showNav(false); return subScreen(wait, false, r => showResult(wait.e
 loading('Opening exam…');
 let ex;
 // an exam this phone already sent or left: the server looks if the teacher has the answers (if the teacher deleted them, it opens again)
-try { ex = local ? local.ex : await openPaper(id, [fin ? roll : '', roll, getMe().token || '']); if (!local && ex.who) name = ex.who; if (fin) store.del('fin_' + key.slice(4)); } catch (e) { app.innerHTML = '<div class="lift"><div class="notice err">' + esc(e.message) + '</div><button class="btn ghost" id="exB" style="margin-top:14px">← ফিরে যাও</button></div>'; document.getElementById('exB').onclick = () => navGo('home'); return; }
+try { ex = local ? local.ex : await runPaper(id, [fin ? roll : '', roll, getMe().token || ''], key); if (!local && ex.who) name = ex.who; if (fin) store.del('fin_' + key.slice(4)); } catch (e) { if (!local && !NET_ERR.test(e.message) && navigator.onLine) { const o = store.get(key, null); if (o) { o.off = 1; store.set(key, o); } } app.innerHTML = '<div class="lift"><div class="notice err">' + esc(e.message) + '</div><button class="btn ghost" id="exB" style="margin-top:14px">← ফিরে যাও</button></div>'; document.getElementById('exB').onclick = () => navGo('home'); return; }
 // time comes from the server and from a clock that cannot be turned back, so changing the phone's time gives no extra minutes
 const skew = ex.now ? ex.now - Date.now() : 0, p0 = performance.now(), n0 = Date.now() + skew, nowS = () => Math.max(n0 + performance.now() - p0, Date.now() + skew);
 const saved = store.get(key, null);
@@ -2339,7 +2373,7 @@ order: ex.shuffle ? shuf(idx(ex.questions.length)) : idx(ex.questions.length), o
 if (!isFinite(st.end)) st.end = 0;
 if (ex.till && (!st.end || st.end > ex.till)) st.end = ex.till; // the teacher's end time counts for everybody
 if (st.end) ex.timed = true;
-if (ex.till && !local) { st.till = ex.till; st.who = { id, name, roll, ex: { id, title: ex.title, subj: ex.subj, section: ex.section } }; }
+if (!local) { st.till = ex.till || 0; delete st.off; st.who = { id, name, roll, ex: { id, title: ex.title, subj: ex.subj, section: ex.section } }; }
 store.set(key, st);
 let sent = false;
 const answered = i => isW(ex.questions[i]) ? !!String(st.ans[i] || '').trim() : st.ans[i] != null;
@@ -2356,7 +2390,7 @@ if (sent) return; stopAll(); cleanupExam = null; bar.remove(); showNav(true);
 if (local) { store.del(key); (local.back || pdfLibrary)(); return; }
 const j = pack(); subPut(j); store.del(key); subLater(j); studentHome(); toast('পরীক্ষা থেকে বের হয়েছো। উত্তর জমা হচ্ছে…');
 });
-app.innerHTML = '<div class="paper"><div class="notice" style="margin-bottom:16px">Stay on this page until you submit. Leaving the exam page is recorded for your teacher.</div>' + (ex.lock ? '<div class="notice" style="margin-bottom:16px;background:var(--blankbg);color:var(--blank)">🔒 সাবধানে উত্তর দাও: একবার কোনো অপশনে টিক দিলে সেটা আর বদলানো যাবে না।</div>' : '') + (ex.neg > 0 ? '<div class="notice err" style="margin-bottom:16px">⚠ প্রতিটি ভুল MCQ উত্তরে ' + num(ex.neg) + ' মার্ক কাটা যাবে। নিশ্চিত না হলে খালি রাখো।</div>' : '') + st.order.map((i, pos) => [ex.questions[i], i, pos]).map(([q, i, pos]) => '<div class="q" id="q' + i + '"><div class="num">Question ' + (pos + 1) + ' of ' + ex.questions.length + ' · ' + num(qMarks(q)) + (qMarks(q) === 1 ? ' mark' : ' marks') + (isW(q) ? ' · written' : '') + '</div><div class="txt">' + esc(q.q) + '</div>' + (SITE.aiOn && !isW(q) ? '<div class="qfx-row"><button type="button" class="qfx" data-qf="' + i + '">🤖 প্রশ্ন ভুল মনে হচ্ছে?</button><div class="qfx-out" id="qfx' + i + '"></div></div>' : '') +
+app.innerHTML = '<div class="paper"><div class="notice" style="margin-bottom:16px">Stay on this page until you submit. Leaving the exam page is recorded for your teacher.' + (local ? '' : '<br>📞 কল এলে সমস্যা নেই: কথা শেষে অ্যাপে ফিরে এলেই পরীক্ষা এখানেই পাবে। শুধু সময় চলতে থাকবে।') + '</div>' + (ex.lock ? '<div class="notice" style="margin-bottom:16px;background:var(--blankbg);color:var(--blank)">🔒 সাবধানে উত্তর দাও: একবার কোনো অপশনে টিক দিলে সেটা আর বদলানো যাবে না।</div>' : '') + (ex.neg > 0 ? '<div class="notice err" style="margin-bottom:16px">⚠ প্রতিটি ভুল MCQ উত্তরে ' + num(ex.neg) + ' মার্ক কাটা যাবে। নিশ্চিত না হলে খালি রাখো।</div>' : '') + st.order.map((i, pos) => [ex.questions[i], i, pos]).map(([q, i, pos]) => '<div class="q" id="q' + i + '"><div class="num">Question ' + (pos + 1) + ' of ' + ex.questions.length + ' · ' + num(qMarks(q)) + (qMarks(q) === 1 ? ' mark' : ' marks') + (isW(q) ? ' · written' : '') + '</div><div class="txt">' + esc(q.q) + '</div>' + (SITE.aiOn && !isW(q) ? '<div class="qfx-row"><button type="button" class="qfx" data-qf="' + i + '">🤖 প্রশ্ন ভুল মনে হচ্ছে?</button><div class="qfx-out" id="qfx' + i + '"></div></div>' : '') +
 (isW(q) ? '<textarea class="wans" data-w="' + i + '" placeholder="Write your answer here">' + esc(st.ans[i] || '') + '</textarea>'
 : st.opt[i].map((j, k) => '<button class="opt" data-q="' + i + '" data-o="' + j + '"><span class="bub">' + LETTERS[k] + '</span><span>' + esc(q.opts[j]) + '</span></button>').join('')) + '</div>').join('') +
 '<div class="card"><h3>Done?</h3><div class="dots" id="dots"></div><button class="btn warm" id="submit" style="width:100%">Submit answers</button></div></div>';
@@ -2401,7 +2435,7 @@ app.addEventListener('input', onInput);
 function onVis() {
 if (sent) return;
 if (document.visibilityState === 'hidden') { clearTimeout(saveT); st.away = (st.away || 0) + 1; store.set(key, st); }
-else toast('You left the exam page (' + st.away + (st.away === 1 ? ' time' : ' times') + '). Your teacher can see this.');
+else toast(local ? 'ফিরে এসেছো 👍 উত্তর ঠিক আছে।' : 'ফিরে এসেছো 👍 উত্তর নিরাপদ আছে।' + (st.end ? ' ' + runLeft(st.end) + '।' : '') + ' (' + bnNum(st.away) + ' বার বাইরে গেছো, শিক্ষক এটা দেখতে পাবেন)');
 }
 document.addEventListener('visibilitychange', onVis);
 function confirmSubmit() {

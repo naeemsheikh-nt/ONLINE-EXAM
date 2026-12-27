@@ -3,7 +3,7 @@
 // - icons, fonts, KaTeX: saved on the phone after the first visit (no repeat downloads)
 // - study content saved by the page itself lives in 'oe-data-*' and is kept across updates
 // - exam answers, results and logins (POST to Apps Script) always go straight to the server
-const CACHE = 'oe-shell-202612272200';
+const CACHE = 'oe-shell-202612272330';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/student-192.png', './icons/student-512.png'];
 const STATIC = 'oe-static-v1'; // letters (fonts) and the formula tool: kept across updates, never downloaded again
 const KX = 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/';

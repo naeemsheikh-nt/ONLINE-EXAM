@@ -647,9 +647,9 @@ td.rnow-cell .rcell{outline:3px solid var(--ok)}
 .gb-body .gb-x,.gb-body .gb-qt,.gb-body .gb-opt,.gb-body .gb-line,.gb-body .gb-wl,.gb-body .gk-h,.lc-en .lc-x{font-family:Literata,Georgia,"Hind Siliguri","Noto Sans Bengali",serif;letter-spacing:.15px}
 .gb-body{line-height:1.9}
 /* different colours, not one yellow everywhere */
-.gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n+1){background:#fbfcfd;border-left-color:#c9d6dc}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n+1){background:#14242a;border-left-color:#364a54}
-.gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n+2){background:#fbfcfd;border-left-color:#c9d6dc}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n+2){background:#14242a;border-left-color:#364a54}
-.gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n){background:#fbfcfd;border-left-color:#c9d6dc}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n){background:#14242a;border-left-color:#364a54}
+.gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(2n+1){background:#edf4ff;border-left-color:#4f86d6}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(2n+1){background:#19273e}
+.gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(2n){background:#fdeef6;border-left-color:#cf6fa4}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(2n){background:#3e192d}
+.gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(0){background:#fff}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(0){background:#14242a}
 .gb-body .gb-wl{padding:6px 10px;background:#fff;border-left:5px solid #6a4fd8;box-shadow:0 2px 8px rgba(0,0,0,.05)}:where(html.dark) .gb-body .gb-wl{background:#14242a}
 .gb-body .gb-wl .gb-wi{border-radius:9px;margin:4px 0;border:0;padding:8px 12px;font-weight:600}
 .gb-body .gb-wl .gb-wi:nth-child(odd){background:#e8f1ff;color:#1d4f91;border-left:4px solid #2a7de1}:where(html.dark) .gb-body .gb-wl .gb-wi:nth-child(odd){background:#19273e;color:#aac7ee}
@@ -781,7 +781,7 @@ input[type=datetime-local]{width:100%;min-height:48px;padding:10px 12px;border:1
 .gs{margin:0 0 20px;padding:0 16px 14px;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden}:where(html.dark) .gs{background:#14242a}
 .gs>.gs-l:first-child{padding-top:14px}
 .gb-body .gs-h{margin:0 -16px 12px;padding:12px 16px;color:#fff;background:#54409f;font-size:1.08em;line-height:1.5;font-weight:700}.gs-h .gb-src{color:#fff}
-.gs-l{padding:7px 0;line-height:1.75;color:#1b2a33;overflow-wrap:anywhere}:where(html.dark) .gs-l{color:#bcd0dc}.gs-l.r{font-weight:600}.gs-l.a{color:#0c6b3f;font-weight:600}:where(html.dark) .gs-l.a{color:#a6f2cf}
+.gs-l{padding:7px 0;line-height:1.75;color:#1b2a33;overflow-wrap:anywhere}:where(html.dark) .gs-l{color:#bcd0dc}.gs-l.r{font-weight:600}.gs-l.a{font-weight:600}
 .gb-body .gs .gb-bn{margin:3px 0 4px;padding:0 0 0 12px;background:none;border:0;border-left:3px solid #6fbf94;border-radius:0;color:#14603a;font-weight:500}:where(html.dark) .gb-body .gs .gb-bn{color:#abedcc}
 .gs-e,.gs-n{margin:10px 0;padding:10px 14px;border-radius:14px}.gs-e{background:#eef5fe}:where(html.dark) .gs-e{background:#19293e}.gs-n{background:#fff6da}:where(html.dark) .gs-n{background:#3e3519}
 .gs-e>b,.gs-n>b{display:block;font-size:15px}.gs-e>b{color:#1d4f91}:where(html.dark) .gs-e>b{color:#aac7ee}.gs-n>b{color:#7a4b00}:where(html.dark) .gs-n>b{color:#f2d5a6}
@@ -817,6 +817,17 @@ input[type=datetime-local]{width:100%;min-height:48px;padding:10px 12px;border:1
 /* ---------- kept on the phone ---------- */
 #offB>.card{margin-bottom:14px}.off-t{display:flex;align-items:center;gap:12px}.off-t b{font-size:26px;color:var(--teal2);white-space:nowrap}:where(html.dark) .off-t b{color:#6cc4d3}
 .off-r{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}.off-r i{flex:none;font-style:normal;font-size:22px}.off-r span{flex:1;min-width:0;overflow-wrap:anywhere}.off-r b,.off-r small{display:block}.off-r small{color:var(--mute)}.off-r em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:var(--ok)}:where(html.dark) .off-r em{color:#5fd39a}.off-r .btn{flex:none;min-height:44px}
+/* ---------- the book in two colours that take turns: one line blue with green Bangla, the next one plum with brown Bangla ---------- */
+.gb-body .gs .gs-l{margin:10px 0;padding:10px 14px;border-radius:14px;font-weight:500}.gb-body .gs .gs-l.r{font-weight:600}
+.gb-body .gs .gs-l.c0{color:#17407f;background:#edf4ff}:where(html.dark) .gb-body .gs .gs-l.c0{background:#19273e;color:#a9c5ef}.gb-body .gs .gs-l.c1{color:#7d1f57;background:#fdeef6}:where(html.dark) .gb-body .gs .gs-l.c1{background:#3e192d;color:#ebadd2}
+.gb-body .gs .gs-l .gb-bn{margin:8px 0 0;padding:2px 0 2px 12px}
+.gb-body .gs .gs-l.c0 .gb-bn{color:#0f6139;border-left:4px solid #2fa36b}:where(html.dark) .gb-body .gs .gs-l.c0 .gb-bn{color:#a7f1cd}.gb-body .gs .gs-l.c1 .gb-bn{color:#7a4300;border-left:4px solid #e0912f}:where(html.dark) .gb-body .gs .gs-l.c1 .gb-bn{color:#f2d0a6}
+.gb-body .gs .gs-e,.gb-body .gs .gs-n{padding:10px 12px;border:1px solid #cfe0f7;background:#fff}:where(html.dark) .gb-body .gs .gs-e,:where(html.dark) .gb-body .gs .gs-n{border:1px solid #2d415d;background:#14242a}.gb-body .gs .gs-n{border-color:#f1d48a;background:#fffaeb}:where(html.dark) .gb-body .gs .gs-n{border-color:#5d4f2d;background:#3e3419}
+.gb-body .gb-q.c0{background:#f3efff;border-left-color:#6a4fd8}:where(html.dark) .gb-body .gb-q.c0{background:#22193e}.gb-body .gb-q.c0 .gb-qt{color:#46328f}:where(html.dark) .gb-body .gb-q.c0 .gb-qt{color:#beb3e5}.gb-body .gb-q.c1{background:#e9f7f8;border-left-color:#0f8f9f}:where(html.dark) .gb-body .gb-q.c1{background:#193b3e}.gb-body .gb-q.c1 .gb-qt{color:#0b5563}:where(html.dark) .gb-body .gb-q.c1 .gb-qt{color:#a6e6f2}
+.gb-body .gb-q .gb-bn{margin:4px 0 10px;padding:6px 12px;border-radius:0 10px 10px 0}
+.gb-body .gb-q.c0 .gb-bn{background:#e6f6ec;color:#0f6139;border-left:4px solid #2fa36b}:where(html.dark) .gb-body .gb-q.c0 .gb-bn{background:#193e27;color:#a7f1cd}.gb-body .gb-q.c1 .gb-bn{background:#fff3df;color:#7a4300;border-left:4px solid #e0912f}:where(html.dark) .gb-body .gb-q.c1 .gb-bn{background:#3e3019;color:#f2d0a6}
+/* the round AI button must not cover "next page" */
+@media(max-width:1100px){.gb-dock{margin-right:72px}}@media(max-width:420px){.gb-dock #gbWhere{font-size:13px}.gb-dock .btn{padding:8px 7px;font-size:13px}}
 html.dark{color-scheme:dark;--bg:#0b161a;--paper:#14242a;--ink:#e6eff1;--mute:#9db3b9;--line:#29404a;--tint:#1b343c;--okbg:#143326;--badbg:#3c1f1b;--blankbg:#382b12;--teal:#146575;--teal2:#2191a5;--ok:#2f9e68;--bad:#e8604a;--blank:#d99a2b;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -8px rgba(0,0,0,.5)}</style>
 </head>
 <body>
@@ -4901,15 +4912,35 @@ return !gbHasBn(bn) || gbMostBn(q) || flat(bn) === flat(q) ? '' : bn;
 }
 const gbIsOpt = s => /^\(?[aA][).]\s*\S/.test(s) && gbParseOpts([s]).opts.length > 1;
 // does this clean page still miss Bangla under some English line?
-const gbMiss = cl => (cl.f || 0) < 2 && cl.L.some(l => { const s = String(l[0]); return l[1] !== 'm' && !/^\(?[a-e][).]\s/i.test(s) && !/^Ans\b/i.test(s) && !(l[1] === 'h' && !/\?|^\d+[.)]/.test(s)) && (s.match(/[A-Za-z]{2,}/g) || []).length > 2 && !gbMostBn(s) && gbHasBn(l[2]) < 3; });
+const gbMiss = cl => (cl.f || 0) < 3 && ((cl.m || []).some(q => (String(q.q).match(/[A-Za-z]{2,}/g) || []).length > 1 && !gbMostBn(q.q) && gbHasBn(q.bn) < 3) || cl.L.some(l => { const s = String(l[0]); return l[1] !== 'm' && !/^\(?[a-e][).]\s/i.test(s) && !/^Ans\b/i.test(s) && !(l[1] === 'h' && !/\?|^\d+[.)]/.test(s)) && (s.match(/[A-Za-z]{2,}/g) || []).length > 1 && !gbMostBn(s) && gbHasBn(l[2]) < 3; }));
+// an English sentence inside the line (names of people do not count)
+const gbEngRun = s => (String(s).match(/[A-Za-z'’]+(?:[ ,;]+[A-Za-z'’]+){5,}/g) || []).some(r => (r.match(/(^|[ ,;])[a-z]/g) || []).length > 3);
+// the line is Bangla already and its "meaning" only says the same words again
+function gbSameBn(s, bn) {
+if (gbEngRun(s)) return false; if (gbMostBn(s)) return true;
+const w = t => String(t).match(/[\u0980-\u09FF]{2,}/g) || [], a = new Set(w(s)), b = w(bn);
+return b.length > 0 && b.filter(x => a.has(x)).length >= b.length * .6;
+}
+// the scan cuts one sentence into several lines: join them again (words and order stay)
+function gbJoin(L) {
+const out = [];
+for (const l of L) {
+const p = out[out.length - 1], a = p && p[0], b = l[0];
+const text = x => x && !/^[hmqa]$/.test(x[1] || ''), cont = p && text(p) && text(l) && !p[3] && a.length - (p[4] || 0) >= 60 && !/[.।?!:;)\]”"]\s*$/.test(a) && !gbIsOpt(a) && !gbIsOpt(b) && !gbNote(b) && !gbWordList(a) && !gbWordList(b) && (/^[a-z]{2,}/.test(b) || (gbHasBn(a) > 3 && /^[\u0980-\u09E5]/.test(b))) && !/^(যেমন|উদাহরণ|নিয়ম)/.test(b);
+if (cont) { const m = (s, bn) => gbHasBn(bn) ? bn : gbHasBn(s) > 3 ? s : ''; p[2] = [m(p[4] ? '' : a, p[2]), m(b, l[2])].filter(Boolean).join(' '); p[4] = a.length + 1; p[0] = a + ' ' + b; p[3] = l[3]; }
+else out.push(l.slice(0, 4));
+}
+return out;
+}
 function gbPageHtml(cl, h) { // h: { bnBox, srcTag, sayB, clOpt, mCard }
-const L = cl.L.map(l => [String(l[0] == null ? '' : l[0]).trim(), l[1], l[2], l[3]]).filter(l => l[1] === 'm' || !gbNoise(l[0]));
+const L = gbJoin(cl.L.map(l => [String(l[0] == null ? '' : l[0]).trim().replace(/ফরেননি/g, 'করেননি'), l[1], String(l[2] || '').replace(/ফরেননি/g, 'করেননি'), l[3]]).filter(l => l[1] === 'm' || !gbNoise(l[0])));
+let qn = 0, ln = 0; // two colours take turns
 let out = '', sec = false, ex = false;
 const endEx = () => { if (ex) { out += '</div>'; ex = false; } }, end = () => { endEx(); if (sec) { out += '</section>'; sec = false; } }, open = () => { if (!sec) { out += '<section class="gs">'; sec = true; } };
-const bnOf = (s, bn) => gbMostBn(s) || !gbHasBn(bn) ? '' : h.bnBox(bn);
+const bnOf = (s, bn) => !gbHasBn(bn) || gbSameBn(s, bn) ? '' : h.bnBox(bn), two = html => html.replace('class="gb-q"', 'class="gb-q c' + (qn++ % 2) + '"');
 for (let i = 0; i < L.length; i++) {
 const [s, k, bn, src] = L[i];
-if (k === 'm') { const m = (cl.m || [])[+s]; if (m) { end(); out += h.mCard(m); } continue; }
+if (k === 'm') { const m = (cl.m || [])[+s]; if (m) { end(); out += two(h.mCard(m)); } continue; }
 // a question of the book: its line, then the options (on one or more lines), then "Ans: b"
 const nx = L[i + 1], q = nx && nx[1] !== 'm' && !gbIsOpt(s) && gbIsOpt(nx[0]) && (k === 'h' || k === 'q' || /^\d+\s*[.)]|[?:]\s*$|_{2,}|…|\.{3}/.test(s));
 if (q || gbIsOpt(s)) {
@@ -4917,13 +4948,13 @@ let j = q ? i + 1 : i, o = '';
 while (L[j] && L[j][1] !== 'm' && (o ? /^\(?[b-eB-E][).]\s*\S/.test(L[j][0]) : true)) o += (o ? ' ' : '') + L[j++][0];
 if (L[j] && /^Ans(wer)?\b\W*[a-e]\b\W*$/i.test(L[j][0])) o += ' Ans: ' + L[j++][0].match(/([a-e])\W*$/i)[1];
 const oh = h.clOpt(o);
-if (oh) { end(); out += '<div class="gb-q">' + (q ? '<div class="gb-qt">' + esc(s) + ' ' + h.sayB(s) + '</div>' + h.srcTag(src) + h.bnBox(gbQBn(s, bn)) : '') + oh + '</div>'; i = j - 1; continue; }
+if (oh) { end(); out += two('<div class="gb-q">') + (q ? '<div class="gb-qt">' + esc(s) + ' ' + h.sayB(s) + '</div>' + h.srcTag(src) + h.bnBox(gbQBn(s, bn)) : '') + oh + '</div>'; i = j - 1; continue; }
 }
 const wl = gbWordList(s);
 if (wl) { endEx(); open(); out += wl + bnOf(s, bn); continue; }
 if (k === 'h' && s.length < 90) { end(); open(); out += '<h4 class="gs-h">' + esc(s) + h.srcTag(src) + '</h4>' + bnOf(s, bn); continue; }
 open();
-const line = '<div class="gs-l' + (k === 'r' || k === 'h' ? ' r' : k === 'a' ? ' a' : '') + '">' + esc(s) + (gbMostBn(s) ? '' : ' ' + h.sayB(s)) + h.srcTag(src) + bnOf(s, bn) + '</div>';
+const line = '<div class="gs-l c' + (ln++ % 2) + (k === 'r' || k === 'h' ? ' r' : k === 'a' ? ' a' : '') + '">' + esc(s) + (gbMostBn(s) ? '' : ' ' + h.sayB(s)) + h.srcTag(src) + bnOf(s, bn) + '</div>';
 if (gbNote(s)) { endEx(); out += '<div class="gs-n"><b>💡 মনে রাখো</b>' + line + '</div>'; }
 else if (k === 'e' || /^\s*(e\.?\s?g\.?|ex(ample)?s?\s*[:.\-]|যেমন|উদাহরণ)/i.test(s)) { if (!ex) { out += '<div class="gs-e"><b>✏️ উদাহরণ</b>'; ex = true; } out += line; }
 else { endEx(); out += line; }

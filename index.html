@@ -647,9 +647,9 @@ td.rnow-cell .rcell{outline:3px solid var(--ok)}
 .gb-body .gb-x,.gb-body .gb-qt,.gb-body .gb-opt,.gb-body .gb-line,.gb-body .gb-wl,.gb-body .gk-h,.lc-en .lc-x{font-family:Literata,Georgia,"Hind Siliguri","Noto Sans Bengali",serif;letter-spacing:.15px}
 .gb-body{line-height:1.9}
 /* different colours, not one yellow everywhere */
-.gb-body .gb-x:not(.en):not(.note):not(.ex):nth-of-type(3n+1){background:#f3f8ff;border-left-color:#7aa7e8}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):nth-of-type(3n+1){background:#19283e}
-.gb-body .gb-x:not(.en):not(.note):not(.ex):nth-of-type(3n+2){background:#fdf3fb;border-left-color:#d58cc1}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):nth-of-type(3n+2){background:#3e1936}
-.gb-body .gb-x:not(.en):not(.note):not(.ex):nth-of-type(3n){background:#f2fbf6;border-left-color:#7cc59a}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):nth-of-type(3n){background:#193e29}
+.gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n+1){background:#fbfcfd;border-left-color:#c9d6dc}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n+1){background:#14242a;border-left-color:#364a54}
+.gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n+2){background:#fbfcfd;border-left-color:#c9d6dc}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n+2){background:#14242a;border-left-color:#364a54}
+.gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n){background:#fbfcfd;border-left-color:#c9d6dc}:where(html.dark) .gb-body .gb-x:not(.en):not(.note):not(.ex):not(.gk-h):nth-of-type(3n){background:#14242a;border-left-color:#364a54}
 .gb-body .gb-wl{padding:6px 10px;background:#fff;border-left:5px solid #6a4fd8;box-shadow:0 2px 8px rgba(0,0,0,.05)}:where(html.dark) .gb-body .gb-wl{background:#14242a}
 .gb-body .gb-wl .gb-wi{border-radius:9px;margin:4px 0;border:0;padding:8px 12px;font-weight:600}
 .gb-body .gb-wl .gb-wi:nth-child(odd){background:#e8f1ff;color:#1d4f91;border-left:4px solid #2a7de1}:where(html.dark) .gb-body .gb-wl .gb-wi:nth-child(odd){background:#19273e;color:#aac7ee}
@@ -775,6 +775,48 @@ html.lite .typing i{animation-duration:1.2s!important;animation-iteration-count:
 @media(max-width:700px){.tgs{grid-template-columns:repeat(3,1fr)}.tgb{flex-direction:column;gap:0;min-height:62px;font-size:14px}}
 input[type=datetime-local]{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit}
 @media(max-width:560px){.tgroup .tool:last-child:nth-child(odd){grid-column:1/-1}}
+/* a heading of the book always keeps its dark background under the white text, also when it is a tip */
+.gb-body .gb-x.gk-h{color:#fff;background:linear-gradient(135deg,#5b41cf,#0b7482);border-left:0}.gb-body .gb-x.gk-h .gb-bn{color:#0d3b2c}:where(html.dark) .gb-body .gb-x.gk-h .gb-bn{color:#abedd7}
+/* ---------- grammar page: one section for one heading; purple = heading, blue = example, yellow = remember, green = Bangla and right answer ---------- */
+.gs{margin:0 0 20px;padding:0 16px 14px;border:1px solid var(--line);border-radius:18px;background:#fff;overflow:hidden}:where(html.dark) .gs{background:#14242a}
+.gs>.gs-l:first-child{padding-top:14px}
+.gb-body .gs-h{margin:0 -16px 12px;padding:12px 16px;color:#fff;background:#54409f;font-size:1.08em;line-height:1.5;font-weight:700}.gs-h .gb-src{color:#fff}
+.gs-l{padding:7px 0;line-height:1.75;color:#1b2a33;overflow-wrap:anywhere}:where(html.dark) .gs-l{color:#bcd0dc}.gs-l.r{font-weight:600}.gs-l.a{color:#0c6b3f;font-weight:600}:where(html.dark) .gs-l.a{color:#a6f2cf}
+.gb-body .gs .gb-bn{margin:3px 0 4px;padding:0 0 0 12px;background:none;border:0;border-left:3px solid #6fbf94;border-radius:0;color:#14603a;font-weight:500}:where(html.dark) .gb-body .gs .gb-bn{color:#abedcc}
+.gs-e,.gs-n{margin:10px 0;padding:10px 14px;border-radius:14px}.gs-e{background:#eef5fe}:where(html.dark) .gs-e{background:#19293e}.gs-n{background:#fff6da}:where(html.dark) .gs-n{background:#3e3519}
+.gs-e>b,.gs-n>b{display:block;font-size:15px}.gs-e>b{color:#1d4f91}:where(html.dark) .gs-e>b{color:#aac7ee}.gs-n>b{color:#7a4b00}:where(html.dark) .gs-n>b{color:#f2d5a6}
+.gb-dock{position:sticky;bottom:8px;z-index:5;margin-top:14px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:0 6px 20px rgba(10,40,48,.14);flex-wrap:nowrap!important;align-items:center}
+.gb-dock #gbWhere{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.gb-dock .btn{flex:none;min-height:44px}
+@media(max-width:600px){body.has-bot .gb-dock{bottom:calc(76px + env(safe-area-inset-bottom))}.gb-dock .btn{padding:8px 10px;font-size:14px}.gs{padding:0 12px 12px}.gb-body .gs-h{margin:0 -12px 10px;padding:11px 12px}}
+.gb-end{margin:18px 0;padding:18px;border-radius:18px;background:#e7f7ee;color:#0d4a2c;text-align:center}:where(html.dark) .gb-end{background:#193e29;color:#a8f0cd}.gb-end .row{justify-content:center;margin-top:12px}.gb-end .btn{white-space:normal}
+/* ---------- universities and years ---------- */
+.unis{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.uni{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.uni i{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--tint);font-style:normal;font-size:21px}.uni span{flex:1;min-width:0}.uni b{display:block;font-size:18px}.uni small{display:block;color:var(--mute);line-height:1.4}.uni em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:var(--teal2)}:where(html.dark) .uni em{color:#6cc4d3}
+.yrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.yr{min-height:64px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:inherit;text-align:center;cursor:pointer}.yr b{display:block;font-size:18px}.yr small{color:var(--mute)}
+/* cards that are not open yet stay readable */
+.uni:disabled,.qbsub:disabled,.ex-sec:disabled{opacity:1!important;filter:none!important;cursor:default;border-style:dashed;box-shadow:none}
+.uni:disabled em{color:var(--mute)}.uni:disabled i,.qbsub:disabled i,.ex-sec:disabled i{opacity:.55}
+/* ---------- running exams: first the class ---------- */
+.ex-secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 16px}
+.ex-sec{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:72px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.ex-sec i{font-style:normal;font-size:24px}.ex-sec b{font-size:17px}.ex-sec small{color:var(--mute)}.ex-sec.on{border:2px solid var(--teal2);background:var(--tint)}
+/* ---------- own routine ---------- */
+.rt-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}.rt-sum{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:17px}
+.rt-days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.rt-days .subc{min-height:44px}
+.rt-r{display:grid;grid-template-columns:auto 12px auto minmax(0,1fr) 44px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.rt-r input,.rt-r select{width:100%;min-width:0;min-height:44px;margin:0;padding:6px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px}.rt-r input[type=time]{padding:6px 4px;font-size:15px}.rt-r .rt-own{grid-column:1/-1}.rt-r .btn{padding:0;min-height:44px}
+@media(max-width:560px){.rt-r{grid-template-columns:1fr 12px 1fr 44px}.rt-r select{grid-column:1/-1;grid-row:2}}
+.rtable td .none{opacity:.4}.own{background:#fff1d6;color:#6b4300}:where(html.dark) .own{background:#3e3119;color:#f2d6a6}
+/* ---------- who uses the app ---------- */
+.seen-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}@media(max-width:560px){.seen-g{grid-template-columns:1fr 1fr}}
+.seen-b{min-height:66px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}.seen-b b{display:block;font-size:22px}.seen-b span{font-size:14px;color:var(--mute)}.seen-b.on{border:2px solid var(--teal2);background:var(--tint)}
+.seen-l{max-height:420px;overflow:auto}.seen-l>div{display:flex;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--line)}.seen-l i{flex:none;width:11px;height:11px;border-radius:50%;background:#a9b4b8}:where(html.dark) .seen-l i{background:#4e5b5f}.seen-l i.on{background:#12a150}
+.seen-l span{flex:1;min-width:0;overflow-wrap:anywhere}.seen-l b,.seen-l small{display:block}.seen-l small{color:var(--mute);font-size:13px}.seen-l em{flex:none;font-style:normal;font-size:14px;text-align:right}
+/* ---------- kept on the phone ---------- */
+#offB>.card{margin-bottom:14px}.off-t{display:flex;align-items:center;gap:12px}.off-t b{font-size:26px;color:var(--teal2);white-space:nowrap}:where(html.dark) .off-t b{color:#6cc4d3}
+.off-r{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}.off-r i{flex:none;font-style:normal;font-size:22px}.off-r span{flex:1;min-width:0;overflow-wrap:anywhere}.off-r b,.off-r small{display:block}.off-r small{color:var(--mute)}.off-r em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:var(--ok)}:where(html.dark) .off-r em{color:#5fd39a}.off-r .btn{flex:none;min-height:44px}
 html.dark{color-scheme:dark;--bg:#0b161a;--paper:#14242a;--ink:#e6eff1;--mute:#9db3b9;--line:#29404a;--tint:#1b343c;--okbg:#143326;--badbg:#3c1f1b;--blankbg:#382b12;--teal:#146575;--teal2:#2191a5;--ok:#2f9e68;--bad:#e8604a;--blank:#d99a2b;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -8px rgba(0,0,0,.5)}</style>
 </head>
 <body>
@@ -892,11 +934,11 @@ const QB_PAGE = 60; // question bank: questions shown at once
 const DC_MIN = 60000, DC_DAY = 864e5;
 const DC_RULES = { // fn: [keep fresh for, how many args make the key]
 gramList: [30 * DC_MIN, 0], gramPage: [7 * DC_DAY, 2], gramQs: [DC_DAY, 1], gramBn: [30 * DC_DAY, 2],
-bookToc: [DC_DAY, 1], bookLesson: [DC_DAY, 3], qbCounts: [15 * DC_MIN, 0], qbList: [15 * DC_MIN, 2],
+bookToc: [DC_DAY, 1], bookLesson: [DC_DAY, 3], qbCounts: [15 * DC_MIN, 0], qbUnis: [5 * DC_MIN, 0], qbList: [15 * DC_MIN, 2],
 listPdfs: [15 * DC_MIN, 0], engBookList: [15 * DC_MIN, 0], getPdfQuestions: [DC_DAY, 1], listCourses: [15 * DC_MIN, 0], gbList: [30 * DC_MIN, 0], gbQs: [DC_DAY, 1]
 };
 const LOCK_MSG = 'আগে প্রোফাইল বানাও। শিক্ষক Accept করলেই এটা ব্যবহার করতে পারবে।';
-const LOCK_FNS = ['qbList', 'getPdfQuestions', 'gramPage', 'gramQs', 'gbQs', 'bookLesson', 'getCourse', 'qbExplain'];
+const LOCK_FNS = ['qbList', 'getPdfQuestions', 'gramPage', 'gramPack', 'gramQs', 'gbQs', 'bookLesson', 'getCourse', 'qbExplain'];
 const isLocked = () => { try { return mode === 'student' && !!F().approval && !gateOK(); } catch (e) { return false; } };
 const DC_NAME = 'oe-data-v2', DC_STALE_MAX = 30 * DC_DAY, DC_MEM = {};
 const dcOpen = () => (typeof caches !== 'undefined' && location.protocol.startsWith('http')) ? caches.open(DC_NAME).catch(() => null) : Promise.resolve(null);
@@ -934,8 +976,9 @@ const empty = r => r == null || (r && Array.isArray(r.topics) && !r.topics.lengt
 return dcGet(key).then(hit0 => {
 const hit = hit0 && !empty(hit0.r) ? hit0 : null;
 const age = hit ? Date.now() - hit.t : Infinity;
-const net = () => api0(fn, ...args).then(r => { if (!empty(r)) dcPut(key, r); return r; });
-if (hit && age < rule[0]) return JSON.parse(JSON.stringify(hit.r));
+const net = () => api0(fn, ...args).then(r => { if (!empty(r)) dcPut(key, r, MARK_OF[fn] ? markOf(fn) : ''); return r; });
+const mk = MARK_OF[fn] && markOf(fn);
+if (hit && mk && hit.v ? hit.v === mk : hit && age < rule[0]) return JSON.parse(JSON.stringify(hit.r));
 if (hit && age < DC_STALE_MAX) { net().catch(() => {}); return JSON.parse(JSON.stringify(hit.r)); }
 return net().catch(e => { if (hit) return hit.r; throw e; });
 });
@@ -1318,7 +1361,7 @@ const cachedSite = store.get('site', null);
 if (cachedSite) { SITE = Object.assign(SITE, cachedSite); applySite(); }
 window.__BOOT = null;
 let BOOT_ME = null; // answers for the logged-in student that came with the first request
-const bootArgs = () => { try { const m = store.get('me', null) || {}; if (PAGE_RAW === 'teacher' || /[?&]page=teacher/.test(location.search) || !m.roll || !m.token) return []; const r = store.get('oe_sprep_' + String(m.roll).toLowerCase(), null); const d = new Date(); return [m.roll, m.token, r && r.day === d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() ? 0 : 1]; } catch (e) { return []; } };
+const bootArgs = () => { try { const m = store.get('me', null) || {}; if (PAGE_RAW === 'teacher' || /[?&]page=teacher/.test(location.search) || !m.roll || !m.token) return []; const r = store.get('oe_sprep_' + String(m.roll).toLowerCase(), null); const d = new Date(); return [m.roll, m.token, r && r.day === d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() ? 0 : 1, matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'a' : 'b']; } catch (e) { return []; } };
 const takeBoot = (k, roll) => { const b = BOOT_ME; if (!b || !b[k] || String(b.roll) !== String(roll) || Date.now() - b.t > 60000) return null; const v = b[k]; b[k] = null; return v.e ? Promise.reject(new Error(v.e)) : Promise.resolve(v.r); };
 const bootP = (window.__BOOT ? Promise.resolve(window.__BOOT) : api('boot', ...bootArgs())).then(b => {
 if (b && b.me) { BOOT_ME = b.me; BOOT_ME.t = Date.now(); }
@@ -1327,6 +1370,7 @@ const wasGate = !!(SITE.flags && SITE.flags.approval);
 SITE = Object.assign(SITE, b.site); applySite(); store.set('site', b.site);
 if (!wasGate && b.site.flags && b.site.flags.approval && !firstHome && typeof mode !== 'undefined' && mode === 'student' && !cleanupExam && !gateOK()) paintLock();
 }
+if (b && b.mk) { MARKS = b.mk; MARKS_AT = Date.now(); }
 if (b && b.now) SKEW = b.now - Date.now();
 if (b && b.exams) { BOOT_EXAMS = b.exams; BOOT_AT = Date.now(); store.set('exams', b.exams); }
 }).catch(() => {});
@@ -1349,13 +1393,13 @@ if (f.pdfOn) jobs.push(['listPdfs']);
 if (f.courseOn) jobs.push(['listCourses']);
 for (const j of jobs) { await get(...j); await wait(1200); }
 if (f.qbOn) {
-const counts = await get('qbCounts') || {};
-const keys = Object.keys(counts).filter(k => counts[k] > 0 && secOn(String(k).split('|')[0])).sort((a, b) => counts[b] - counts[a]).slice(0, 8);
+const counts = await get('qbCounts') || {}; let myS = classSection(getMe().cls) || ''; if (!Object.keys(counts).some(k => k.split('|')[0] === myS)) myS = ''; // the student's own class
+const keys = Object.keys(counts).filter(k => counts[k] > 0 && secOn(String(k).split('|')[0]) && (!myS || k.split('|')[0] === myS)).sort((a, b) => counts[b] - counts[a]).slice(0, 8);
 for (const k of keys) { const [s, u] = k.split('|'); await wait(1500); await qbLoad(s, u).catch(() => null); }
 }
-if (f.engOn) { // first page of each grammar topic, so the book opens offline too (at most 20 a day)
-const g = await get('gramList'); const ts = (g && g.topics) || [];
-for (const t of ts.slice(0, 20)) { await wait(1500); await get('gramPage', t.id, 0); }
+if (f.engOn) { // the grammar topic being read and the next one, whole: two or three requests instead of twenty
+const g = await get('gramList'), ts = (g && g.topics) || [], at = ts.findIndex(t => t.id === store.get('gbLast', '')), had = store.get('offT', []);
+for (const t of ts.slice(Math.max(0, at), Math.max(0, at) + 2)) if (!had.includes(t.id + g.ver) && t.pages <= 60) { await wait(1500); try { await offTopic(t); had.push(t.id + g.ver); store.set('offT', had.slice(-200)); } catch (e) {} }
 }
 } catch (e) {}
 }
@@ -1447,10 +1491,12 @@ async function qbLoad(sec, sub, onNew) {
 if (isLocked()) throw new Error(LOCK_MSG);
 const key = qbKey(sec, sub), k = sec + '|' + sub, hit = await dcGet(key);
 const net = v => Promise.all([api0('qbList', sec, sub), v ? v : api0('qbVer', sec, sub).catch(() => '')]).then(([l, ver]) => { l = l || []; QBV_AT[k] = Date.now(); if (l.length) dcPut(key, l, ver); return l; });
-if (!hit || !Array.isArray(hit.r) || !hit.r.length) return net();
+if (!hit || !Array.isArray(hit.r) || !hit.r.length) return net().then(l => { if (markOf('qb') && l.length) store.set('qbg_' + k, markOf('qb')); return l; });
+if (markOf('qb') && store.get('qbg_' + k, '') === markOf('qb')) return hit.r; // nothing in the bank changed since the last look
 if (Date.now() - (QBV_AT[k] || 0) > 90000) {
 QBV_AT[k] = Date.now();
-api0('qbVer', sec, sub).then(v => { if (v && v !== hit.v) return net(v).then(l => { if (onNew && JSON.stringify(l) !== JSON.stringify(hit.r)) onNew(l); }); }).catch(() => { delete QBV_AT[k]; });
+api0('qbVer', sec, sub).then(v => { if (markOf('qb')) store.set('qbg_' + k, markOf('qb'));
+if (v && v !== hit.v) return net(v).then(l => { if (onNew && JSON.stringify(l) !== JSON.stringify(hit.r)) onNew(l); }); }).catch(() => { delete QBV_AT[k]; });
 }
 return hit.r;
 }
@@ -1524,7 +1570,7 @@ function qExplain(id) { const me = getMe(); return QX[id] || (QX[id] = api('qbEx
 const canExplain = id => !!id && SITE.aiOn && F().autoExp;
 let NAV_ON = 'home';
 const NAV_ITEMS = () => [['home', '🏠', 'Home'], F().courseOn ? ['course', '🎓', 'Course'] : null, F().pdfOn ? ['pdf', '📚', 'PDF'] : null, F().pdfOn || F().qbOn ? ['practice', '🎯', 'Practice'] : null, F().qbOn ? ['qbank', '🗂', 'প্রশ্ন ব্যাংক'] : null, F().engOn ? ['english', '🔤', 'English'] : null, ['teacher', '👨‍🏫', 'Teacher'], ['profile', '👤', getMe().name ? getMe().name.split(/\s+/)[0] : 'Profile']].filter(Boolean);
-const CRUMB_L = { course: '🎓 অনলাইন কোর্স', pdf: '📚 PDF ও প্রশ্ন', practice: '🎯 প্র্যাকটিস', qbank: '🗂 প্রশ্ন ব্যাংক', english: '🔤 English শিখি', profile: '👤 প্রোফাইল', study: '📅 রুটিন ও গাইড', memo: '🧠 মনে রাখার ছন্দ', guardian: '👪 অভিভাবক' };
+const CRUMB_L = { offline: '📱 ফোনে রাখো', course: '🎓 অনলাইন কোর্স', pdf: '📚 PDF ও প্রশ্ন', practice: '🎯 প্র্যাকটিস', qbank: '🗂 প্রশ্ন ব্যাংক', english: '🔤 English শিখি', profile: '👤 প্রোফাইল', study: '📅 রুটিন ও গাইড', memo: '🧠 মনে রাখার ছন্দ', guardian: '👪 অভিভাবক' };
 function paintCrumb() {
 let c = document.getElementById('oeCrumb');
 if (!c) { c = document.createElement('div'); c.id = 'oeCrumb'; c.className = 'wrap oe-crumb'; app.parentNode.insertBefore(c, app); c.onclick = e => { if (e.target.closest('[data-home]')) navGo('home'); }; }
@@ -1563,7 +1609,7 @@ const r = el.querySelector('#oeLockR'); if (r) r.onclick = async () => { r.disab
 const p = el.querySelector('#oeLockP'); if (p) p.onclick = () => navGo('profile');
 }
 // until the teacher accepts: pages, tabs and lists can be opened and looked at, but nothing inside a feature page can be used
-const LOCK_PAGES = ['pdf', 'course', 'practice', 'qbank', 'english', 'study', 'memo'];
+const LOCK_PAGES = ['pdf', 'course', 'practice', 'qbank', 'english', 'study', 'memo', 'offline'];
 ['click', 'submit', 'change'].forEach(t => app.addEventListener(t, e => {
 if (!isLocked() || !LOCK_PAGES.includes(NAV_ON)) return;
 const el = e.target;
@@ -1587,7 +1633,7 @@ if (cleanupExam) { if (examLeave) examLeave(); return; }
 closeModal();
 if (BLOCKED && k !== 'teacher') { blockPage(); return; }
 paintLock(k);
-({ home: studentHome, pdf: pdfLibrary, ai: aiChat, teacher: teacherPage, profile: studentProfile, course: coursePage, english: englishPage, study: studyPage, memo: memoPage, guardian: guardianPage, chat: openChat, practice: practicePage, wrong: wrongPage, contact: contactTeacher, qbank: qbankPage })[k]();
+({ home: studentHome, pdf: pdfLibrary, ai: aiChat, teacher: teacherPage, profile: studentProfile, course: coursePage, english: englishPage, study: studyPage, memo: memoPage, offline: offlinePage, guardian: guardianPage, chat: openChat, practice: practicePage, wrong: wrongPage, contact: contactTeacher, qbank: qbankPage })[k]();
 }
 /* ---------- student fully blocked: the teacher has blocked this roll, so the whole app is locked (not only exams) ---------- */
 function blockPage() {
@@ -1658,9 +1704,15 @@ return '<h3 style="margin:16px 0 6px">📱 ফোনে রাখা উত্�
 list.map(x => '<tr><td data-l="Exam"><b>' + esc(x.title) + '</b><div class="small mute">' + esc(fmtTime(x.time)) + '</div></td><td class="n" data-l="Marks">' + (x.score == null ? '—' : num(x.score) + ' / ' + num(x.total)) + '</td><td data-l=""><button class="btn sm ghost" data-prev="' + esc(x.id) + '">উত্তরপত্র দেখো</button></td></tr>').join('') + '</tbody></table></div>';
 }
 const myTok = roll => { const me = getMe(); return me.roll && String(me.roll).toLowerCase() === String(roll).toLowerCase() ? me.token || '' : ''; };
+let RES_AT = 0;
+async function resList(roll) {
+const tok = myTok(roll), had = store.get('resL', null), mine = had && tok && had.tok === tok && String(had.roll).toLowerCase() === String(roll).toLowerCase() ? had.l : null;
+if (mine && Date.now() - RES_AT < 120000) return mine;
+try { const l = await (takeBoot('res', roll) || api('getMyResults', roll, tok)); if (tok) { RES_AT = Date.now(); store.set('resL', { roll, tok, l }); } return l; } catch (e) { if (mine && (!navigator.onLine || NET_ERR.test(e.message))) return mine; throw e; }
+}
 async function myResultsHtml(roll, pre) {
 let list;
-try { if (!pre) await bootP; list = pre || await (takeBoot('res', roll) || api('getMyResults', roll, myTok(roll))); }
+try { if (!pre) await bootP; list = pre || await resList(roll); }
 catch (e) { return '<p class="notice err" style="margin-top:10px">🔒 ' + esc(e.message) + '</p><button class="btn sm" data-gologin="1">প্রোফাইলে লগইন</button>' + phoneResultsHtml(roll); }
 if (!list.length) return '<p class="mute small" style="margin:10px 0 0">এখনো কোনো রেজাল্ট নেই। No result yet for roll ' + esc(roll) + '.</p>';
 const fin = list.filter(r => r.checked), avg = fin.length ? Math.round(fin.reduce((a, r) => a + r.percent, 0) / fin.length) : 0, best = fin.length ? Math.max(...fin.map(r => r.percent)) : 0;
@@ -1726,7 +1778,7 @@ return keys.map(k => { const s = SECTIONS.find(z => z[0] === k); return '<div cl
 const classSection = c => { c = String(c || '').toLowerCase(); return /hsc|11|12|একাদশ|দ্বাদশ|inter/.test(c) ? 'hsc' : /ssc|\b9\b|\b10\b|নবম|দশম/.test(c) ? 'ssc' : /admission|ভর্তি|university|medical/.test(c) ? 'admission' : /bcs|job|চাকরি/.test(c) ? 'bcs' : ''; };
 let PRAC_FROM = 'pdf';
 let LAST_EXAMS = null;
-const examCardHtml = x => '<div class="card exam-card"><div class="row" style="gap:6px"><span class="tag sect-' + secKey(x.section) + '">' + esc(secLabel(x.section)) + '</span><span class="tag sub-' + subKey(x.subj) + '">' + esc(subLabel(x.subj)) + '</span>' + (() => { const c = examChap(x); return c ? '<span class="tag chtag' + (c.whole ? ' whole' : '') + '">' + (c.whole ? '📚 পুরো বিষয়' : '📖 ' + esc(c.label)) + '</span>' : ''; })() + (x.subject ? '<span class="tag">' + esc(x.subject) + '</span>' : '') + '</div><h3>' + esc(x.title) + '</h3>' +
+const examCardHtml = x => '<div class="card exam-card"><div class="row" style="gap:6px"><span class="tag sect-' + secKey(x.section) + '">' + esc(secLabel(x.section)) + '</span><span class="tag sub-' + subKey(x.subj) + '">' + esc(subLabel(x.subj)) + '</span>' + (() => { const c = examChap(x); return c ? '<span class="tag chtag' + (c.whole ? ' whole' : '') + '">' + (c.whole ? '📚 পুরো বিষয়' : '📖 ' + esc(c.label)) + '</span>' : ''; })() + (x.subject ? '<span class="tag">' + esc(x.subject) + '</span>' : '') + (secKey(x.section) === 'admission' && (x.tr || x.uni || x.yr) ? '<span class="tag">🏛 ' + esc([x.uni ? uniOf(x.uni) : trackName(x.tr), x.yr].filter(Boolean).join(' ')) + '</span>' : '') + '</div><h3>' + esc(x.title) + '</h3>' +
 '<div class="meta"><span>' + ICON.q + ' ' + x.count + ' questions</span><span>' + ICON.marks + ' ' + num(x.marks || x.count) + ' marks</span><span>' + ICON.clock + ' ' + (x.minutes ? x.minutes + ' min' : 'No time limit') + '</span>' + (x.neg > 0 ? '<span style="color:var(--bad);font-weight:600">⚠ ভুল উত্তরে ' + negTxt(x.neg) + '</span>' : '') + (x.lock ? '<span>🔒 উত্তর বদলানো যাবে না</span>' : '') + '</div>' +
 (x.from || x.till ? '<div class="ex-when">🗓 ' + (x.from ? 'শুরু: <b>' + esc(exWhen(x.from)) + '</b>' : '') + (x.till ? (x.from ? '<br>' : '') + 'শেষ: <b>' + esc(exWhen(x.till)) + '</b>' : '') + '</div>' : '') +
 '<button class="btn" data-start="' + esc(x.id) + '"' + (exSoon(x) ? ' disabled data-from="' + x.from + '">⏳ ' + exLeft(x.from - srvNow()) + ' পর শুরু' : '>Start exam →') + '</button></div>';
@@ -1763,8 +1815,14 @@ app.innerHTML = '<div class="lift"><div class="crumb"><button class="crumb-b" da
 '<div class="sec"><h2>' + sic + ' ' + esc(sl) + ' পরীক্ষা</h2><span class="tag">' + exams.length + '</span></div>' + meBar +
 '<div class="subs" id="ssubs"></div><div class="subs chips-ch" id="schs"></div><div id="sExamBox"></div>' +
 '<div class="row" style="margin-top:14px"><button class="btn ghost" data-home="1">← হোমে ফিরে যাও</button></div></div>';
-let sub = 'all', chf = 'all';
+let sub = 'all', chf = 'all', trF = 'all';
+const all0 = exams, trN = {}; if (sec === 'admission') all0.forEach(x => { const k = exTrack(x) || 'x'; trN[k] = (trN[k] || 0) + 1; });
+const trKeys = ['v', 'e', 'm', 'x'].filter(k => trN[k]), trL = k => k === 'x' ? '✳ অন্যান্য' : TRACKS.filter(t => t[0] === k).map(t => t[1] + ' ' + t[2])[0];
+if (trKeys.length > 1) document.getElementById('ssubs').insertAdjacentHTML('beforebegin', '<div class="ex-secs three" id="strs"></div>');
 const draw = () => {
+if (trKeys.length > 1) { const tb = document.getElementById('strs'); tb.innerHTML = trKeys.concat(['all']).map(k => '<button class="ex-sec tr-' + k + (trF === k ? ' on' : '') + ' nav-ok" data-trf="' + k + '"><b>' + (k === 'all' ? '📚 সব ভর্তি' : trL(k)) + '</b><small>' + bnNum(k === 'all' ? all0.length : trN[k]) + 'টি পরীক্ষা</small></button>').join('');
+tb.onclick = e => { const b = e.target.closest('[data-trf]'); if (b) { trF = b.dataset.trf; sub = chf = 'all'; draw(); } };
+exams = trF === 'all' ? all0 : all0.filter(x => (exTrack(x) || 'x') === trF); }
 const sc = {}; exams.forEach(x => { const k = subKey(x.subj); sc[k] = (sc[k] || 0) + 1; });
 Object.keys(sc).forEach(k => { if (!secSubs(sec).includes(k)) { sc.other = (sc.other || 0) + sc[k]; } });
 if (sub !== 'all' && !sc[sub]) sub = 'all';
@@ -1777,7 +1835,7 @@ if (chf !== 'all' && !cc[chf]) chf = 'all';
 document.getElementById('schs').innerHTML = sub !== 'all' && ckeys.length > 1 ? '<span class="subs-h">' + esc(subLabel(sub)) + ' › অধ্যায়:</span>' + [['all', 'সব', list0.length]].concat(ckeys.map(k => [k, k === 'x' ? 'অন্যান্য' : cc[k].c.whole ? '📚 পুরো বিষয়' : 'অধ্যায় ' + bnNum(k), cc[k].n]))
 .map(([k, l, n]) => '<button class="subc' + (chf === k ? ' on' : '') + '" data-ch="' + k + '">' + l + ' <small>' + n + '</small></button>').join('') : '';
 const list = chf === 'all' ? list0 : list0.filter(x => { const c = examChap(x); return (c ? String(c.n) : 'x') === chf; });
-document.getElementById('sExamBox').innerHTML = list.length ? (sub === 'all' ? groupBySubject(list, examCardHtml) : groupByChapter(list, examChap, examCardHtml))
+document.getElementById('sExamBox').innerHTML = list.length ? (sec === 'admission' && trF === 'all' && trKeys.length > 1 ? trKeys.map(k => { const g = list.filter(x => (exTrack(x) || 'x') === k); return g.length ? '<div class="chap"><div class="chap-h"><b>' + trL(k) + '</b><span>' + g.length + '</span></div><div class="grid">' + g.map(examCardHtml).join('') + '</div></div>' : ''; }).join('') : sub === 'all' ? groupBySubject(list, examCardHtml) : groupByChapter(list, examChap, examCardHtml))
 : '<div class="card empty">এই বিষয়ে এখন কোনো পরীক্ষা চালু নেই।</div>';
 };
 draw(); wireTools(app);
@@ -1973,10 +2031,10 @@ const rt = store.get('routine', null);
 let next = '';
 try {
 if (rt && rt.rows && rt.grid) {
-const di = new Date().getDay(), now = new Date().getHours() * 60 + new Date().getMinutes();
+const di = (new Date().getDay() + 1) % 7, now = new Date().getHours() * 60 + new Date().getMinutes();
 const toMin = s => { const m = String(s).match(/(\d+):(\d+)\s*(AM|PM)?/i); if (!m) return -1; let hh = +m[1] % 12; if (m[3] && /pm/i.test(m[3])) hh += 12; if (!m[3]) hh = +m[1]; return hh * 60 + +m[2]; };
-const i = rt.rows.findIndex(t => toMin(String(t).split(/[–-]/).pop()) > now);
-if (i >= 0 && rt.grid[di]) next = String(rt.rows[i]).split(/[–-]/)[0].trim() + ' · ' + (typeof routineLabel === 'function' ? routineLabel(rt.grid[di][i]) : rt.grid[di][i]);
+const i = rt.rows.findIndex((t, k) => rt.grid[di] && rt.grid[di][k] && rt.grid[di][k] !== 'rest' && toMin(String(t).split(/[–-]/).pop()) > now);
+if (i >= 0 && rt.grid[di]) next = String(rt.rows[i]).split(/[–-]/)[0].trim() + ' · ' + routineLabel(rt.grid[di][i]);
 }
 } catch (e) {}
 const items = [
@@ -2020,6 +2078,7 @@ async function fillStudyCheckin(me) {
   if (pb) pb.onclick = () => { try { ss.set('chatSeed', 'আমার পড়ার রেকর্ড দেখে আজকের জন্য একটা ছোট পড়ার প্ল্যান আর পরামর্শ দাও।'); } catch (e) {} navGo('chat'); };
 }
 
+let EX_AT = 0; // when the list of exams was asked last
 async function studentHome() {
 stopTimer();
 await siteReady; paintNav('home');
@@ -2033,6 +2092,10 @@ const fresh = BOOT_EXAMS && Date.now() - BOOT_AT < 60000;
 const cachedEx = firstHome && !fresh ? store.get('exams', null) : null;
 if (fresh) { exams = BOOT_EXAMS; BOOT_EXAMS = null; }
 else if (cachedEx) { exams = cachedEx; bootP.then(() => { if (BOOT_EXAMS && NAV_ON === 'home' && !timerId && app.querySelector('#meF, #myProf') && JSON.stringify(BOOT_EXAMS) !== JSON.stringify(cachedEx)) studentHome(); }); }
+else if (store.get('exams', null)) {
+exams = store.get('exams', null);
+if (Date.now() - EX_AT > 20000) { EX_AT = Date.now(); const was = JSON.stringify(exams); api('listOpenExams').then(l => { if (!Array.isArray(l)) return; store.set('exams', l); if (JSON.stringify(l) === was || NAV_ON !== 'home' || timerId || cleanupExam || /^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName) || document.querySelector('.modal')) return; if (document.getElementById('examsSec')) examsPage(); else if (app.querySelector('#myProf, #meF')) { BOOT_EXAMS = l; BOOT_AT = Date.now(); studentHome(); } }).catch(() => { EX_AT = 0; }); }
+}
 else { exams = await api('listOpenExams'); store.set('exams', exams); }
 firstHome = false;
 exams = exams.filter(x => secOn(secKey(x.section)) && !exOver(x));
@@ -2074,11 +2137,18 @@ setMe({ name, roll }); toast('Saved ✓'); studentHome();
 /* ---------- 📝 exams open on their own page (not cluttering home) ---------- */
 function mountExams(exams, me) {
 const examCard = examCardHtml;
-let sel = store.get('sect', null) || classSection(me.cls) || 'all';
 const counts = {}; exams.forEach(x => { const k = secKey(x.section); counts[k] = (counts[k] || 0) + 1; });
-if (sel !== 'all' && !counts[sel]) sel = 'all';
+const only1 = Object.keys(counts).length < 2;
+let sel = only1 ? 'all' : ''; // '' = nothing chosen yet: only the parts are shown
 let sub = store.get('subj', 'all'), chf = 'all';
 const drawExams = () => {
+if (!sel) {
+document.getElementById('subs').innerHTML = document.getElementById('chs').innerHTML = ''; document.getElementById('subs').classList.add('hide');
+document.getElementById('sects').className = 'ex-secs';
+document.getElementById('sects').innerHTML = SECTIONS.filter(([k]) => secOn(k) && (k !== 'other' || counts.other)).map(([k, ic, l]) => [k, ic, l, counts[k] || 0]).sort((a, b) => !a[3] - !b[3]).concat([['all', '📚', 'সব পরীক্ষা একসাথে', exams.length]]).map(([k, ic, l, n]) => '<button class="ex-sec qs-' + k + ' nav-ok" data-sec="' + k + '"' + (n ? '' : ' disabled') + '><i>' + ic + '</i><b>' + l + '</b><small>' + (n ? bnNum(n) + 'টি পরীক্ষা চালু' : 'এখন কোনো পরীক্ষা নেই') + '</small></button>').join('');
+document.getElementById('examBox').innerHTML = ''; return;
+}
+document.getElementById('subs').classList.remove('hide'); document.getElementById('sects').className = 'sects';
 const inSec = exams.filter(x => sel === 'all' || secKey(x.section) === sel);
 const sc = {}; inSec.forEach(x => { const k = subKey(x.subj); sc[k] = (sc[k] || 0) + 1; });
 Object.keys(sc).forEach(k => { if (!secSubs(sel).includes(k)) { sc.other = (sc.other || 0) + sc[k]; } });
@@ -2248,7 +2318,7 @@ s.done = (async () => {
 for (;;) {
 try {
 const me = getMe(), tok = me.token && String(me.roll).toLowerCase() === String(j.roll).toLowerCase() ? me.token : j.tok || '';
-const r = await api('submitExam', j.id, j.name, j.roll, j.ans, j.away || 0, tok);
+const r = await api('submitExam', j.id, j.name, j.roll, j.ans, j.away || 0, tok); RES_AT = 0;
 subDrop(j.k); delete SUBS[j.k];
 if (r && r.review) wrongNote(r.review, { subj: j.ex.subj, section: j.ex.section, title: j.ex.title });
 if (r && r.id) saveMyResult(r.id, j.ex, r, j.name, j.roll).catch(() => {});
@@ -2332,7 +2402,7 @@ document.getElementById('retry').onclick = () => subScreen(j, auto, end); docume
 let examLeave = null; // set while an exam is open
 const exitGuard = e => { e.preventDefault(); e.returnValue = ''; };
 function askLeave(local, yes) {
-const m = modal('<div style="text-align:center"><div style="font-size:44px">⚠️</div><h3>' + (local ? 'প্র্যাকটিস থেকে বের হবে?' : 'পরীক্ষা থেকে বের হবে?') + '</h3><p>' + (local ? 'বের হলে এই প্র্যাকটিসের উত্তর জমা হবে না। পরে আবার শুরু করতে পারবে।' : 'বের হলে এই পরীক্ষা <b>আর দিতে পারবে না</b>। এখন পর্যন্ত যা উত্তর দিয়েছো, সেটাই জমা হবে।</p><p class="small mute">📞 কল এলে বা জরুরি কাজ থাকলে এখানে বের হতে হবে না। ফোনের Home চেপে কাজ সেরে আবার অ্যাপে ফিরে এসো, উত্তর থাকবে। শুধু সময় চলতে থাকবে।') + '</p></div><div class="row" style="margin-top:14px"><button class="btn warm" id="no" style="flex:1">' + (local ? 'প্র্যাকটিসে থাকি' : 'পরীক্ষায় থাকি') + '</button><button class="btn ghost" id="yes" style="flex:1">বের হই</button></div>');
+const m = modal('<div style="text-align:center"><div style="font-size:44px">⚠️</div><h3>' + (local ? 'প্র্যাকটিস থেকে বের হবে?' : 'পরীক্ষা থেকে বের হবে?') + '</h3><p>' + (local ? 'বের হলে এই প্র্যাকটিসের উত্তর জমা হবে না। পরে আবার শুরু করতে পারবে।' : 'বের হলে এই পরীক্ষা <b>আর দিতে পারবে না</b>। এখন পর্যন্ত যা উত্তর দিয়েছো, সেটাই জমা হবে।</p><p class="small mute">📞 কল এলে বা জরুরি কাজ থাকলে এখানে বের হতে হবে না। ফোনের Home চেপে কাজ সেরে আবার অ্যাপে ফিরে এসো, উত্তর থাকবে। শুধু সময় চলতে থাকবে।') + '</p></div><div class="row" style="margin-top:14px"><button class="btn warm" id="no" style="flex:1">' + '✕ Cancel, থাকি</button><button class="btn ghost" id="yes" style="flex:1">OK, বের হই</button></div>');
 m.querySelector('#no').onclick = closeModal; m.querySelector('#yes').onclick = () => { closeModal(); yes(); };
 }
 
@@ -2544,6 +2614,8 @@ window.scrollTo(0, 0);
 /* 📕 English books for "বই পড়ি": kept apart from the normal PDFs, no exam is made from them */
 
 /* ⚡ automatic work: one button here instead of opening the script editor */
+
+/* ---------- 🟢 teacher: who uses the app ---------- */
 
 /* ================= teacher: a Word (.docx) or text file becomes a grammar book ================= */
 // one part of a .docx (it is a zip) as text; '' when the part is not there
@@ -2935,6 +3007,20 @@ function wireQbHome() {
 app.querySelectorAll('[data-qsec]').forEach(b => b.onclick = () => { if (BLOCKED) return blockPage(); qbankPage(b.dataset.qsec).then(() => paintLock('qbank')); });
 if (app.querySelector('[data-qsec]')) api('qbCounts').then(c => { store.set('qbc', c); app.querySelectorAll('[data-qsec]').forEach(b => { b.querySelector('small').textContent = qsText(qbCount(c, b.dataset.qsec)); }); }).catch(() => {});
 }
+/* ---------- 🏛 universities: one name for all the ways a teacher may write it ---------- */
+const UNIS = [ // short name, full name, track, how it may be written
+['DU', 'ঢাকা বিশ্ববিদ্যালয়', 'v', /^(du(?![a-z])|ঢাবি|ঢাকা বিশ্ব|dhaka univ)/i], ['RU', 'রাজশাহী বিশ্ববিদ্যালয়', 'v', /^(ru(?![a-z])|রাবি|রাজশাহী বিশ্ব|rajshahi univ)/i],
+['JU', 'জাহাঙ্গীরনগর বিশ্ববিদ্যালয়', 'v', /^(ju(?![a-z])|জাবি|জাহাঙ্গীর|jahangir)/i], ['CU', 'চট্টগ্রাম বিশ্ববিদ্যালয়', 'v', /^(cu(?![a-z])|চবি|চট্টগ্রাম বিশ্ব|chittagong univ)/i],
+['GST', 'গুচ্ছ ভর্তি পরীক্ষা', 'v', /^(gst|গুচ্ছ)/i], ['JnU', 'জগন্নাথ বিশ্ববিদ্যালয়', 'v', /^(jnu|জবি|জগন্নাথ|jagannath)/i], ['BUP', 'Bangladesh University of Professionals', 'v', /^(bup|বিইউপি)/i], ['কৃষি', 'কৃষি গুচ্ছ', 'v', /^(কৃষি|agri)/i],
+['BUET', 'বুয়েট', 'e', /^(buet|বুয়েট)/i], ['CUET', 'চুয়েট', 'e', /^(cuet|চুয়েট)/i], ['KUET', 'কুয়েট', 'e', /^(kuet|কুয়েট)/i], ['RUET', 'রুয়েট', 'e', /^(ruet|রুয়েট)/i], ['মেডিকেল', 'মেডিকেল ভর্তি', 'm', /^(মেডিকেল|medical|mbbs)/i], ['ডেন্টাল', 'ডেন্টাল ভর্তি', 'm', /^(ডেন্টাল|dental|bds)/i]];
+const enDig = s => String(s == null ? '' : s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim();
+function uniOf(s) { s = String(s || '').trim().normalize('NFC'); const inner = (s.match(/\(([A-Za-z]+)\)/) || [])[1]; const r = UNIS.find(u => u[3].test(s)) || (inner && UNIS.find(u => u[3].test(inner))); return r ? r[0] : /^[a-z]{2,6}$/i.test(s) ? s.toUpperCase() : s; }
+const uniFull = k => (UNIS.find(u => u[0] === k) || [])[1] || '';
+// 2022-2023, 2022–23 and ২০২২-২৩ are one year
+const yrOf = s => enDig(s).replace(/\s*[–—\/-]\s*/g, '-').replace(/^(\d{4})-(?:20)(\d\d)$/, '$1-$2');
+
+// which admission test an exam belongs to: what the teacher chose, else read from its title
+const exTrack = x => { if (x.tr) return x.tr; const t = ' ' + (x.title || '') + ' ' + (x.subject || '') + ' ' + (x.uni || '') + ' '; return /medical|মেডিকেল|mbbs|dental|ডেন্টাল/i.test(t) ? 'm' : /engineer|ইঞ্জিনিয়ার|\b[bckr]uet\b|[বচকর]ু?য়েট/i.test(t) ? 'e' : /varsity|ভার্সিটি|বিশ্ববিদ্যালয়|গুচ্ছ|\b(du|ru|ju|cu|gst|jnu)\b/i.test(t) ? 'v' : ''; };
 async function qbankPage(only, back) {
 only = SECTIONS.some(([k]) => k === only) ? only : ''; // set: this class only
 stopTimer(); await siteReady; paintNav('qbank');
@@ -2944,34 +3030,51 @@ let counts = store.get('qbc', null);
 const freshC = api('qbCounts').then(c => { store.set('qbc', c); return c; });
 if (!counts) { slimHero(); app.innerHTML = '<div class="lift"><div class="card"><div class="skel"></div><div class="skel"></div></div></div>'; try { counts = await freshC; } catch (e) { app.innerHTML = '<div class="lift notice err">' + esc(e.message) + '</div>'; return; } }
 else freshC.then(c => { if (NAV_ON === 'qbank' && document.getElementById('qbRoot') && JSON.stringify(c) !== JSON.stringify(counts)) { counts = c; if (!pg && !sub) draw(); } }).catch(() => {});
-let sel = only || store.get('qbsec', null) || classSection(me.cls) || 'ssc', sub = only ? '' : store.get('qbsub', ''), trk = store.get('qbtrk', ''), pg = ''; // pg: the chapter page that is open ('all' = every question of the subject)
+let sel = only || store.get('qbsec', null) || classSection(me.cls) || 'ssc', sub = only ? '' : store.get('qbsub', ''), trk = store.get('qbtrk', ''), uni = store.get('qbuni', ''), pg = ''; // pg: the chapter page that is open ('all' = every question of the subject)
 if (!secOn(sel)) sel = (SECTIONS.find(([k]) => secOn(k)) || ['ssc'])[0];
-if (back && back.sec) { sel = back.sec; sub = back.sub; pg = back.pg; only = back.only; }
+if (back && back.sec) { sel = back.sec; sub = back.sub; pg = back.pg; only = back.only; if (back.uni != null) uni = back.uni; }
 if (sub && !secSubs(sel).includes(sub)) sub = '';
 if (sel !== 'admission') trk = ''; else if (!trackName(trk)) { trk = ''; if (!back) sub = ''; }
+if (!trk) uni = ''; // uni: a university ('*' = all together, 'x' = questions without one)
+let unis = store.get('qbun', []), unisP = null;
+const uniRows = () => (unis || []).filter(r => !r[0] || r[0] === trk);
+const uniHas = b => uni === '*' || !uni || uniOf(b) === (uni === 'x' ? '' : uni);
+const askUni = () => sel === 'admission' && trk && !uni && (trk === 'v' || uniRows().some(r => uniOf(r[2])));
+const uniT = () => uni === '*' ? 'সব বিশ্ববিদ্যালয়' : uni === 'x' ? 'অন্যান্য' : uni;
+const getUnis = () => unisP ? unisP.then(() => false) : (unisP = api('qbUnis').then(r => { const ch = JSON.stringify(r) !== JSON.stringify(unis); unis = r || []; store.set('qbun', unis); return ch; }).catch(() => false));
 let list = [], board = '', year = '', srcF = '', q = '', marks = new Set(store.get('qbmark', [])), onlyMark = false, shown = QB_PAGE, qqT = 0, drawN = 0, loadN = 0;
 const cnt = (sec, sb) => Object.keys(counts || {}).reduce((a, k) => { const [x, y] = k.split('|'); return a + ((!sec || secKey(x) === sec) && (!sb || subKey(y) === sb) ? counts[k] : 0); }, 0);
-const keep = () => { store.set('qbsec', sel); store.set('qbsub', sub); store.set('qbtrk', trk); };
+const keep = () => { store.set('qbsec', sel); store.set('qbsub', sub); store.set('qbtrk', trk); store.set('qbuni', uni); };
 const w = id => document.getElementById(id);
-const mineL = () => list.filter(x => inTrack(x, trk));
+const mineL = () => list.filter(x => inTrack(x, trk) && (!uni || uniHas(x.board)));
 const inCh = x => pg === 'all' || (x.ch == null || x.ch === '' ? 'x' : String(x.ch)) === pg;
-const filtered = () => mineL().filter(x => inCh(x) && (!board || x.board === board) && (!year || x.year === year) && (!srcF || x.src === srcF) && (!onlyMark || marks.has(x.id)) && (!q || (x.q + ' ' + x.opts.join(' ')).toLowerCase().includes(q)));
-const up = () => { if (pg) { pg = ''; q = board = year = srcF = ''; onlyMark = false; return draw(); } if (sub) { sub = ''; keep(); return draw(); } if (trk) { trk = ''; keep(); return draw(); } navGo('home'); };
+const filtered = () => mineL().filter(x => inCh(x) && (!board || x.board === board) && (!year || yrOf(x.year) === year) && (!srcF || x.src === srcF) && (!onlyMark || marks.has(x.id)) && (!q || (x.q + ' ' + x.opts.join(' ')).toLowerCase().includes(q)));
+const up = () => { if (pg) { pg = ''; q = board = year = srcF = ''; onlyMark = false; return draw(); } if (sub) { sub = ''; keep(); return draw(); } if (uni) { uni = ''; keep(); if (askUni()) return draw(); } if (trk) { trk = ''; keep(); return draw(); } navGo('home'); };
 // one screen at a time: subjects → chapters → the questions of one chapter
 const draw = async stay => {
-const o = SECTIONS.find(([k]) => k === sel), my = ++loadN, T = o[1] + ' ' + o[2] + (trk ? ' · ' + trackName(trk) : '');
+const o = SECTIONS.find(([k]) => k === sel), my = ++loadN, T = o[1] + ' ' + o[2] + (trk ? ' · ' + trackName(trk) : '') + (uni ? ' · ' + uniT() : '');
 setBack(pg || sub || trk ? up : () => navGo('home'));
 if (pg || sub) slimHero(); else hero(only ? o[1] + ' ' + esc(o[2]) + ' প্রশ্ন ব্যাংক' : '🗂 প্রশ্ন ব্যাংক', 'বিষয় চাপো, তারপর অধ্যায় চাপো। প্রশ্ন পড়ো, উত্তর আর ব্যাখ্যা দেখো, চাইলে পরীক্ষাও দাও।', false);
 const head = (t, s, b) => '<div class="pf-top"><button class="btn ghost sm nav-ok" id="qbUp">' + b + '</button><div><h2>' + t + '</h2>' + (s ? '<p class="small mute">' + s + '</p>' : '') + '</div></div>';
 if (!sub) {
 const secs = only ? '' : '<div class="sects" id="qsects">' + SECTIONS.filter(([k]) => secOn(k) && (k !== 'other' || cnt('other'))).map(([k, ic, l]) => '<button class="sect sect-' + k + (sel === k ? ' on' : '') + '" data-sec="' + k + '"><i>' + ic + '</i><span><b>' + l + ' প্রশ্ন ব্যাংক</b><small>' + cnt(k) + ' টি প্রশ্ন</small></span></button>').join('') + '</div>';
-const askTr = sel === 'admission' && !trk, ks = trackSubs(secSubs(sel), trk).filter(k => k !== 'other' || cnt(sel, 'other')).sort((a, b) => !cnt(sel, a) - !cnt(sel, b));
-app.innerHTML = '<div class="lift" id="qbRoot">' + secs + (trk ? head(T, 'বিষয় বাছাই করো', '← ভর্তি পরীক্ষা বদলাও') : '<div class="sec"><h2>' + esc(o[2]) + ' প্রশ্ন ব্যাংক · ' + (askTr ? 'কোন ভর্তি পরীক্ষা?' : 'বিষয় বাছাই করো') + '</h2></div>') +
+if (sel === 'admission') getUnis().then(ch => { if (ch && my === loadN && !sub && w('qbRoot')) draw(true); });
+if (askUni()) {
+const n = {}; uniRows().forEach(r => { const u = uniOf(r[2]) || 'x'; n[u] = (n[u] || 0) + r[4]; });
+const names = [...new Set(UNIS.filter(u => u[2] === trk).map(u => u[0]).concat(Object.keys(n).filter(u => u !== 'x')))].sort((a, b) => !n[a] - !n[b]), all = Object.values(n).reduce((a, b) => a + b, 0);
+const b = (k, ic, t, s, c) => '<button class="uni nav-ok' + (k.length > 1 || k === '*' ? '' : ' x') + '" data-un="' + esc(k) + '"' + (c ? '' : ' disabled') + '><i>' + ic + '</i><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span><em>' + (c ? bnNum(c) + ' টি' : 'শীঘ্রই') + '</em></button>';
+app.innerHTML = '<div class="lift" id="qbRoot">' + head(T, 'কোন বিশ্ববিদ্যালয়?', '← ভর্তি পরীক্ষা বদলাও') + '<div class="unis">' + names.map(k => b(k, '🏛', k, uniFull(k), n[k])).join('') + '</div><div class="unis" style="margin-top:12px">' + b('*', '📚', 'সব একসাথে', 'সব বিশ্ববিদ্যালয়ের প্রশ্ন', all) + (n.x ? b('x', '✳', 'অন্যান্য', 'বিশ্ববিদ্যালয়ের নাম দেওয়া নেই', n.x) : '') + '</div></div>';
+w('qbUp').onclick = up; app.querySelectorAll('[data-un]').forEach(x => x.onclick = () => { uni = x.dataset.un; keep(); draw(); });
+if (!stay) toTop(); return;
+}
+const askTr = sel === 'admission' && !trk, uc = {}; if (uni) uniRows().forEach(r => { if (uniHas(r[2])) uc[subKey(r[1])] = (uc[subKey(r[1])] || 0) + r[4]; });
+const cntS = k => uni ? uc[k] || 0 : cnt(sel, k), ks = trackSubs(secSubs(sel), trk).filter(k => k !== 'other' || cntS('other')).sort((a, b) => !cntS(a) - !cntS(b));
+app.innerHTML = '<div class="lift" id="qbRoot">' + secs + (trk ? head(T, 'বিষয় বাছাই করো', uni ? '← বিশ্ববিদ্যালয় বদলাও' : '← ভর্তি পরীক্ষা বদলাও') : '<div class="sec"><h2>' + esc(o[2]) + ' প্রশ্ন ব্যাংক · ' + (askTr ? 'কোন ভর্তি পরীক্ষা?' : 'বিষয় বাছাই করো') + '</h2></div>') +
 (askTr ? '<div class="pf-secs three">' + TRACKS.map(([k, ic, l, s]) => '<button class="pf-sec tr-' + k + ' nav-ok" data-tr="' + k + '"><i>' + ic + '</i><b>' + l + '</b><small>' + s + '</small></button>').join('') + '</div>'
-: '<div class="qbsubs">' + ks.map(k => { const r = subRow(k), n = cnt(sel, k); return '<button class="qbsub sub-' + k + '" data-sub="' + k + '"' + (n ? '' : ' disabled') + '><i>' + r[1] + '</i><b>' + esc(r[2]) + '</b><small>' + (n ? bnNum(n) + ' টি প্রশ্ন' : 'শীঘ্রই আসছে') + '</small></button>'; }).join('') + '</div>') + '</div>';
+: '<div class="qbsubs">' + ks.map(k => { const r = subRow(k), n = cntS(k); return '<button class="qbsub sub-' + k + '" data-sub="' + k + '"' + (n ? '' : ' disabled') + '><i>' + r[1] + '</i><b>' + esc(r[2]) + '</b><small>' + (n ? bnNum(n) + ' টি প্রশ্ন' : 'শীঘ্রই আসছে') + '</small></button>'; }).join('') + '</div>') + '</div>';
 if (w('qbUp')) w('qbUp').onclick = up;
-if (w('qsects')) w('qsects').onclick = e => { const b = e.target.closest('[data-sec]'); if (b) { sel = b.dataset.sec; sub = ''; trk = ''; keep(); draw(true); } };
-app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { trk = b.dataset.tr; keep(); draw(); });
+if (w('qsects')) w('qsects').onclick = e => { const b = e.target.closest('[data-sec]'); if (b) { sel = b.dataset.sec; sub = ''; trk = ''; uni = ''; keep(); draw(true); } };
+app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { trk = b.dataset.tr; uni = ''; keep(); draw(); });
 app.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { sub = b.dataset.sub; keep(); draw(); });
 if (!stay) toTop(); return;
 }
@@ -2983,18 +3086,21 @@ if (my !== loadN || !w('qbRoot')) return;
 const L = mineL(), chs = qbChapters(L, true);
 if (!pg) {
 if (!L.length) { w('qbRoot').innerHTML = head(ttl, T, '← সব বিষয়') + '<div class="card empty">এই বিষয়ে এখনো প্রশ্ন যোগ হয়নি। শিক্ষক যোগ করলে এখানে দেখবে।</div>'; w('qbUp').onclick = up; return; }
+const yc = {}; if (sel === 'admission') L.forEach(x => { const y = yrOf(x.year); if (y) yc[y] = (yc[y] || 0) + 1; });
+const yrBlock = Object.keys(yc).length ? '<h3 class="pf-pp">🗓 সাল ধরে</h3><div class="yrs">' + Object.keys(yc).sort().reverse().map(y => '<button class="yr nav-ok" data-yr="' + esc(y) + '"><b>' + esc(y) + '</b><small>' + bnNum(yc[y]) + 'টি প্রশ্ন</small></button>').join('') + '</div>' : '';
 const card = c => '<button class="pf-ch" data-chp="' + c.k + '"><span class="pf-n">' + (c.k === 'x' ? '✳' : c.k === '0' || c.k === 'all' ? '📚' : bnNum(c.k)) + '</span><span class="pf-t"><b>' + esc(chTitle(c)) + '</b><small>' + (+c.k > 0 ? 'অধ্যায় ' + bnNum(c.k) + ' · ' : '') + bnNum(c.qs.length) + 'টি প্রশ্ন</small></span><span class="pf-go">›</span></button>';
-w('qbRoot').innerHTML = head(ttl + ' · অধ্যায়', T + ' · ' + bnNum(L.length) + 'টি প্রশ্ন', '← সব বিষয়') + byPaper(chs, card) + '<div class="pf-chs" style="margin-top:12px">' + card({ k: 'all', name: 'সব অধ্যায়ের প্রশ্ন একসাথে', qs: L }) + '</div>';
+w('qbRoot').innerHTML = head(ttl + ' · অধ্যায়', T + ' · ' + bnNum(L.length) + 'টি প্রশ্ন', '← সব বিষয়') + yrBlock + (yrBlock ? '<h3 class="pf-pp">📖 অধ্যায় ধরে</h3>' : '') + byPaper(chs, card) + '<div class="pf-chs" style="margin-top:12px">' + card({ k: 'all', name: 'সব অধ্যায়ের প্রশ্ন একসাথে', qs: L }) + '</div>';
 w('qbUp').onclick = up;
 app.querySelectorAll('[data-chp]').forEach(b => b.onclick = () => { pg = b.dataset.chp; shown = QB_PAGE; draw(); });
+app.querySelectorAll('[data-yr]').forEach(b => b.onclick = () => { pg = 'all'; year = b.dataset.yr; shown = QB_PAGE; draw(); });
 return;
 }
 const c = chs.find(x => x.k === pg);
-w('qbRoot').innerHTML = head(pg === 'all' ? ttl + ' · সব প্রশ্ন' : esc(c ? chTitle(c) : 'অধ্যায়'), T + ' · ' + esc(r[2]) + (+pg > 0 ? ' · অধ্যায় ' + bnNum(pg) : ''), '← সব অধ্যায়') + '<div id="qtools"></div><div id="qlist"></div>';
+w('qbRoot').innerHTML = head(pg === 'all' ? ttl + (year ? ' · ' + esc(year) : ' · সব প্রশ্ন') : esc(c ? chTitle(c) : 'অধ্যায়'), T + ' · ' + esc(r[2]) + (+pg > 0 ? ' · অধ্যায় ' + bnNum(pg) : ''), '← সব অধ্যায়') + '<div id="qtools"></div><div id="qlist"></div>';
 w('qbUp').onclick = up; drawTools(); drawList(); w('qlist').onclick = onList;
 };
 const drawTools = () => {
-const L = mineL().filter(inCh), boards = [...new Set(L.map(x => x.board).filter(Boolean))], years = [...new Set(L.map(x => x.year).filter(Boolean))].sort().reverse(), srcs = [...new Set(L.map(x => x.src))];
+const L = mineL().filter(inCh), boards = [...new Set(L.map(x => x.board).filter(Boolean))], years = [...new Set(L.map(x => yrOf(x.year)).filter(Boolean))].sort().reverse(), srcs = [...new Set(L.map(x => x.src))];
 w('qtools').innerHTML = '<div class="card qbtools"><div class="qbf"><input type="search" id="qq" placeholder="🔍 প্রশ্ন খুঁজো…" value="' + esc(q) + '">' +
 (boards.length ? '<select id="qbd"><option value="">সব বোর্ড/বিশ্ববিদ্যালয়</option>' + boards.map(b => '<option' + (b === board ? ' selected' : '') + '>' + esc(b) + '</option>').join('') + '</select>' : '') +
 (years.length ? '<select id="qyr"><option value="">সব সাল</option>' + years.map(y => '<option' + (y === year ? ' selected' : '') + '>' + esc(y) + '</option>').join('') + '</select>' : '') +
@@ -3008,8 +3114,8 @@ if (w('qyr')) w('qyr').onchange = e => { year = e.target.value; again(); };
 if (w('qsrc')) w('qsrc').onchange = e => { srcF = e.target.value; again(); };
 w('qmk').onchange = e => { onlyMark = e.target.checked; again(); };
 w('qex').onclick = () => { const f = filtered(); if (!f.length) return toast('কোনো প্রশ্ন নেই'); PRAC_FROM = 'qbank';
-const nm = (f.find(x => x.ch && x.chname) || {}).chname || '', at = { sec: sel, sub, pg, only }, whole = !board && !year && !srcF && !onlyMark && !q;
-practiceSetup({ id: pg === '0' || !whole ? 'qb_' + sel + '_' + sub + '_' + pg : 'cx_' + sel + '|' + sub + '_' + pg, title: '🗂 ' + subLabel(sub) + (pg !== 'all' ? ' · ' + (pg === 'x' ? 'অন্যান্য' : pg === '0' ? '📚 পুরো বিষয়' : 'অধ্যায় ' + bnNum(pg) + (nm ? ' · ' + nm : '')) : '') + (board ? ' · ' + board : '') + (year ? ' ' + year : ''), qcount: f.length, subj: sub, section: sel }, { questions: qPool(f) }, { back: () => qbankPage('', at), backText: 'প্রশ্ন ব্যাংকে ফিরে যাও' }); };
+const nm = (f.find(x => x.ch && x.chname) || {}).chname || '', at = { sec: sel, sub, pg, only, uni }, whole = (!uni || uni === '*') && !board && !year && !srcF && !onlyMark && !q;
+practiceSetup({ id: pg === '0' || !whole ? 'qb_' + sel + '_' + sub + '_' + pg : 'cx_' + sel + '|' + sub + '_' + pg, title: '🗂 ' + subLabel(sub) + (pg !== 'all' ? ' · ' + (pg === 'x' ? 'অন্যান্য' : pg === '0' ? '📚 পুরো বিষয়' : 'অধ্যায় ' + bnNum(pg) + (nm ? ' · ' + nm : '')) : '') + (uni && uni !== '*' && uni !== 'x' ? ' · ' + uni : '') + (board ? ' · ' + board : '') + (year ? ' ' + year : ''), qcount: f.length, subj: sub, section: sel }, { questions: qPool(f) }, { back: () => qbankPage('', at), backText: 'প্রশ্ন ব্যাংকে ফিরে যাও' }); };
 };
 const L5 = 'কখগঘঙচ';
 const card = (x, i) => '<div class="card qbq" data-id="' + esc(x.id) + '"><div class="row" style="gap:6px;align-items:center"><b class="qbn">' + bnNum(i + 1) + '.</b>' + (x.ch && pg === 'all' ? '<span class="tag chtag' + (x.ch === '0' ? ' whole' : '') + '">' + qbChLabel(x.ch, x.chname) + '</span>' : '') + (x.board || x.year ? '<span class="tag">' + esc([x.board, x.year].filter(Boolean).join(' ')) + '</span>' : '') + '<span class="tag">' + (QB_SRC[x.src] || '') + '</span><button class="qbmk' + (marks.has(x.id) ? ' on' : '') + '" data-mk="' + esc(x.id) + '" title="সেভ">🔖</button></div>' +
@@ -3153,6 +3259,7 @@ t.push(['results', '📊', 'আমার রেজাল্ট', 'নম্ব�
 if (f.guardOn) t.push(['guardian', '👪', 'অভিভাবক', 'সন্তানের রেজাল্ট']);
 t.push(['teacher', '👨‍🏫', 'শিক্ষক পরিচিতি', 'শিক্ষকের তথ্য']);
 t.push(['contact', '📞', 'শিক্ষকের সাথে যোগাযোগ', 'মতামত পাঠাও, ফোন, WhatsApp']);
+t.push(['offline', '📱', 'ফোনে রাখো', 'নেট ছাড়াও পড়ো']);
 if (!appIsStandalone()) t.push(['install', '📲', 'অ্যাপ ইনস্টল করো', 'ফোনে রেখে দ্রুত চালাও']);
 const st = streakInfo();
 return guideHtml(st) + contCourseHtml() + (t.length ? homeGroups(t) : '');
@@ -3167,7 +3274,7 @@ const HOME_GROUPS = [
 ['📚', 'পড়াশোনা', 'কোর্স, PDF, রুটিন আর AI', ['course', 'pdf', 'study', 'memo', 'chat']],
 ['📖', 'বই ও English', 'লাইন ধরে বাংলা, নিজের PDF, Grammar', ['bookread', 'mypdf', 'english']],
 ['📊', 'ফলাফল ও অগ্রগতি', 'নম্বর, অবস্থান, উত্তরপত্র, অভিভাবক', ['results', 'guardian']],
-['👨‍🏫', 'শিক্ষক ও অ্যাপ', 'শিক্ষকের তথ্য, যোগাযোগ, অ্যাপ', ['teacher', 'contact', 'install']]
+['👨‍🏫', 'শিক্ষক ও অ্যাপ', 'শিক্ষকের তথ্য, যোগাযোগ, অ্যাপ', ['teacher', 'contact', 'offline', 'install']]
 ];
 function homeGroups(t) {
 const tile = ([k, ic, l, sub]) => '<button class="tool tool-' + k + '" data-tool="' + k + '"><i>' + ic + '</i><b>' + l + '</b><small>' + sub + '</small></button>';
@@ -3518,6 +3625,16 @@ admission: ['আগে HSC এর মূল বই ভালো করে শে
 bcs: ['সিলেবাস প্রিন্ট করে প্রতিটা টপিক শেষ হলে টিক দাও।', 'বাংলা ও ইংরেজি সাহিত্য: লেখক-বই-সাল টেবিল বানিয়ে মুখস্থ করো।', 'গণিত ও মানসিক দক্ষতা: প্রতিদিন ২০-৩০টা সমস্যা।', 'সাম্প্রতিক বিষয়: প্রতিদিন পত্রিকা/মাসিক কারেন্ট অ্যাফেয়ার্স।', 'বিগত BCS প্রশ্ন বিশ্লেষণ সবচেয়ে জরুরি।', 'সপ্তাহে ২টা পূর্ণ মডেল টেস্ট (২০০ নম্বর, ২ ঘণ্টা)।']
 };
 const GENERAL_TIPS = ['🍅 ২৫ মিনিট পড়া + ৫ মিনিট বিরতি (Pomodoro) মনোযোগ বাড়ায়।', '📵 পড়ার সময় ফোন অন্য রুমে রাখো।', '🔁 আজকের পড়া রাতে ৫ মিনিট, ৩ দিন পর আবার ১০ মিনিট রিভিশন দাও।', '✍️ পড়ে নিজে নিজে লিখে দেখো, শুধু চোখ বুলালে মনে থাকে না।', '😴 রাতে ৭-৮ ঘণ্টা ঘুম, সকালে কঠিন বিষয়।', '💧 পানি খাও, হাঁটো। শরীর ভালো থাকলে মাথাও ভালো চলে।'];
+/* ---------- 🟢 tells the teacher's list "this student is using the app": one tiny request about every 8 minutes, only while the page is open in front ---------- */
+let SEEN_AT = Date.now(), SEEN_GAP = 7 * 60000 + Math.random() * 2 * 60000;
+const seenHow = () => { try { return appIsStandalone() ? 'a' : 'b'; } catch (e) { return 'b'; } };
+function seenBeat() {
+if (!inStudent() || document.hidden || !navigator.onLine || Date.now() - SEEN_AT < SEEN_GAP) return;
+const me = getMe(); if (!me.roll || !me.token) return;
+SEEN_AT = Date.now(); SEEN_GAP = 7 * 60000 + Math.random() * 2 * 60000;
+api('seen', me.roll, me.token, seenHow()).catch(() => {});
+}
+setInterval(seenBeat, 60000); document.addEventListener('visibilitychange', seenBeat);
 let studyTab = 'routine', pomo = null, swatch = null;
 /* ---------- পড়ার সময় সার্ভারে সেভ (study-time logging) ---------- */
 let STUDY = { acc: Math.min(600, +store.get('stAcc', 0) || 0), min: null, busy: false };
@@ -3580,18 +3697,57 @@ const P = document.getElementById('sPane');
 if (studyTab === 'routine') routinePane(P); else if (studyTab === 'timer') timerPane(P); else if (studyTab === 'mates') matesPane(P); else guidePane(P);
 window.scrollTo(0, 0);
 }
+/* ---------- 📅 the student's own routine: every day its own times and own words, kept on the phone ---------- */
+const RT_X = { rest: '🌿 ছুটি', rev: '🔁 রিভিশন', test: '📝 মডেল টেস্ট' };
+function routineLabel(v) { v = String(v || ''); return !v ? '—' : v[0] === '~' ? '✏️ ' + v.slice(1) : RT_X[v] || subLabel(v); }
+const rtMinute = s => { const m = String(s).match(/(\d+):(\d+)\s*(AM|PM)?/i); if (!m) return -1; let h = +m[1]; if (m[3]) h = h % 12 + (/pm/i.test(m[3]) ? 12 : 0); return h * 60 + +m[2]; };
+const rtText = v => { let h = Math.floor(v / 60) % 24; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(v % 60).padStart(2, '0') + ' ' + ap; };
+function routineEdit(P) {
+const old = store.get('routine', null), sec = (old && old.sec) || classSection(getMe().cls) || (F().sections || [])[0] || 'ssc', pad = v => String(Math.floor(v / 60) % 24).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0');
+// one list for each day: [from, to, what]
+const days = DAYS.map((_, d) => old ? old.rows.map((t, i) => { const p = String(t).split(/[–-]/); return [pad(Math.max(0, rtMinute(p[0]))), pad(Math.max(0, rtMinute(p[1] || p[0]))), old.grid[d][i]]; }).filter(x => x[2]) : []);
+let day = (new Date().getDay() + 1) % 7;
+const subs = SUBJECTS.filter(([k]) => secSubs(sec).includes(k) && k !== 'other').map(([k]) => k);
+const draw = () => {
+const l = days[day];
+P.innerHTML = '<div class="card rt-ed"><div class="row" style="justify-content:space-between"><h3>✍️ নিজের মতো রুটিন</h3><button class="btn sm ghost" id="reX">✕ Cancel</button></div><p class="small mute" style="margin:4px 0 12px">দিন বেছে নাও, তারপর সময় আর কী পড়বে সেটা লেখো। প্রতিটা দিন আলাদা হতে পারে।</p>' +
+'<div class="rt-days" role="tablist">' + DAYS.map((d, i) => '<button class="subc' + (i === day ? ' on' : '') + '" data-rd="' + i + '">' + d + ' <small>' + bnNum(days[i].length) + '</small></button>').join('') + '</div>' +
+(l.length ? l.map((x, i) => { const known = !x[2] || x[2][0] !== '~'; return '<div class="rt-r" data-ri="' + i + '"><input type="time" data-f="0" value="' + x[0] + '" aria-label="শুরু"><span>–</span><input type="time" data-f="1" value="' + x[1] + '" aria-label="শেষ"><select data-f="2" aria-label="কী পড়বে">' + [...new Set(subs.concat(known && x[2] ? [x[2]] : [], ['rev', 'test', 'rest']))].map(v => '<option value="' + esc(v) + '"' + (x[2] === v ? ' selected' : '') + '>' + esc(routineLabel(v)) + '</option>').join('') + '<option value="~"' + (known ? '' : ' selected') + '>✏️ নিজে লিখি</option></select><button class="btn sm danger" data-rx="' + i + '" aria-label="মুছো">🗑</button><input type="text" class="rt-own' + (known ? ' hide' : '') + '" data-f="3" maxlength="40" placeholder="যেমন: কোচিং, নামাজ, গণিত অধ্যায় ৩" value="' + esc(known ? '' : x[2].slice(1)) + '"></div>'; }).join('') : '<p class="empty small">' + DAYS[day] + ': এখনো কিছু নেই।</p>') +
+'<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost" id="reA">➕ সময় যোগ করো</button>' + (l.length ? '<button class="btn ghost" id="reC">📋 এই দিনটা সব দিনে বসাও</button>' : '') + '</div><div class="row" style="gap:8px;margin-top:16px"><button class="btn warm" id="reS">💾 রুটিন Save করো</button>' + (old ? '<button class="btn danger" id="reD">🗑 পুরো রুটিন মুছো</button>' : '') + '</div></div>';
+const g = id => document.getElementById(id);
+P.querySelectorAll('[data-rd]').forEach(b => b.onclick = () => { day = +b.dataset.rd; draw(); });
+P.querySelectorAll('.rt-r').forEach(r => { const x = l[+r.dataset.ri]; r.oninput = e => { const f = +e.target.dataset.f; if (f < 2) x[f] = e.target.value; else if (f === 2) { const own = e.target.value === '~', t = r.querySelector('.rt-own'); t.classList.toggle('hide', !own); x[2] = own ? '~' + t.value : e.target.value; if (own) t.focus(); } else x[2] = '~' + e.target.value; }; });
+P.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { l.splice(+b.dataset.rx, 1); draw(); });
+g('reA').onclick = () => { const z = l[l.length - 1], s = z ? Math.min(1380, rtMinute(z[1]) + 10) : 960; l.push([pad(s), pad(Math.min(1439, s + 50)), subs[l.length % subs.length] || 'rev']); draw(); };
+if (g('reC')) g('reC').onclick = () => { days.forEach((_, i) => { days[i] = l.map(x => x.slice()); }); toast('সব দিনে বসানো হয়েছে, এখন Save করো'); draw(); };
+g('reX').onclick = () => routinePane(P);
+if (g('reD')) g('reD').onclick = () => { const m = modal('<h3>🗑 রুটিন মুছবে?</h3><p class="mute">তোমার পুরো সাপ্তাহিক রুটিন এই ফোন থেকে মুছে যাবে।</p><div class="row"><button class="btn danger" id="yes">হ্যাঁ, মুছো</button><button class="btn ghost" id="no">Cancel</button></div>'); m.querySelector('#no').onclick = closeModal; m.querySelector('#yes').onclick = () => { closeModal(); store.del('routine'); store.del('rtoday_' + todayKey()); toast('রুটিন মুছে গেছে'); routinePane(P); }; };
+g('reS').onclick = () => {
+for (let d = 0; d < 7; d++) for (const x of days[d]) {
+x[2] = String(x[2] || '').replace(/^~\s+/, '~').trim(); const bad = !x[0] || !x[1] || x[0] === x[1] ? 'সময় ঠিক নেই' : x[2] === '~' || !x[2] ? 'কী পড়বে লেখা হয়নি' : '';
+if (bad) { day = d; draw(); return toast(DAYS[d] + ': ' + bad); }
+}
+if (!days.some(x => x.length)) return toast('আগে অন্তত একটা সময় যোগ করো');
+const key = x => x[0] + '|' + x[1], keys = [...new Set(days.flat().map(key))].sort();
+const rows = keys.map(k => k.split('|').map(t => rtText(rtMinute(t))).join(' – ')), grid = days.map(l2 => keys.map(k => { const w = l2.filter(x => key(x) === k); return w.length ? w[w.length - 1][2] : ''; }));
+store.set('routine', { rows, grid, sec, made: Date.now(), own: 1 }); store.del('rtoday_' + todayKey()); toast('রুটিন Save হয়েছে ✓'); routinePane(P); toTop();
+};
+};
+draw();
+}
 function routinePane(P) {
 const cfg = store.get('rcfg', { sec: (F().sections[0] || 'ssc'), subs: [], start: '16:00', hours: 3, len: 50, brk: 10, off: 6 });
 const secs = SECTIONS.filter(([k]) => k !== 'other' && secOn(k));
 const subsFor = sec => SUBJECTS.filter(([k]) => secSubs(sec).includes(k) && k !== 'other');
 const r = store.get('routine', null);
-P.innerHTML = '<div class="card" style="margin-bottom:18px"><h3>নিজের রুটিন বানাও</h3><div class="f2" style="margin-top:10px"><div><label for="rSec">তুমি কিসের জন্য পড়ছো?</label><select id="rSec">' + secs.map(([k, ic, l]) => '<option value="' + k + '"' + (cfg.sec === k ? ' selected' : '') + '>' + ic + ' ' + l + '</option>').join('') + '</select></div>' +
+P.innerHTML = '<div class="card rt-top"><div><h3>✍️ নিজের মতো রুটিন</h3><p class="small mute">নিজের সময়, নিজের লেখা। প্রতিটা দিন আলাদা করতে পারো।</p></div><button class="btn warm" id="rOwn">' + (r ? '✏️ রুটিন বদলাও' : '✍️ নিজে বানাও') + '</button></div>' + (r ? '<div id="rOut"></div>' : '') + '<details class="card" style="margin-bottom:18px"' + (r ? '' : ' open') + '><summary class="rt-sum">⚡ নিজে থেকে রুটিন বানিয়ে নাও</summary><div class="f2" style="margin-top:10px"><div><label for="rSec">তুমি কিসের জন্য পড়ছো?</label><select id="rSec">' + secs.map(([k, ic, l]) => '<option value="' + k + '"' + (cfg.sec === k ? ' selected' : '') + '>' + ic + ' ' + l + '</option>').join('') + '</select></div>' +
 '<div><label for="rStart">কখন পড়া শুরু করবে?</label><input type="time" id="rStart" value="' + esc(cfg.start) + '"></div><div><label for="rH">দিনে কত ঘণ্টা?</label><select id="rH">' + [1, 2, 3, 4, 5, 6, 7, 8].map(h => '<option' + (h === +cfg.hours ? ' selected' : '') + '>' + h + '</option>').join('') + '</select></div>' +
 '<div><label for="rLen">একটানা কত মিনিট?</label><select id="rLen">' + [25, 40, 50, 60, 90].map(h => '<option value="' + h + '"' + (h === +cfg.len ? ' selected' : '') + '>' + h + ' মিনিট</option>').join('') + '</select></div><div><label for="rBrk">বিরতি</label><select id="rBrk">' + [5, 10, 15].map(h => '<option value="' + h + '"' + (h === +cfg.brk ? ' selected' : '') + '>' + h + ' মিনিট</option>').join('') + '</select></div>' +
 '<div><label for="rOff">ছুটির দিন</label><select id="rOff"><option value="-1">কোনো ছুটি নেই</option>' + DAYS.map((d, i) => '<option value="' + i + '"' + (i === +cfg.off ? ' selected' : '') + '>' + d + 'বার</option>').join('') + '</select></div></div>' +
 '<label style="margin-top:12px">কোন বিষয়গুলো পড়বে? (কঠিনটা ২ বার টিক দিতে চাইলে নিচে "বেশি সময়" এ দাও)</label><div class="row" id="rSubs" style="gap:8px"></div>' +
 '<label for="rHard" style="margin-top:10px">কোন বিষয়ে বেশি সময় দরকার? (optional)</label><select id="rHard"></select>' +
-'<div class="row" style="margin-top:14px"><button class="btn" id="rMake">📅 রুটিন বানাও</button>' + (SITE.aiOn && F().aiChat ? '<button class="btn ghost" id="rAI">🤖 AI দিয়ে রুটিন ও পরামর্শ</button>' : '') + '</div><div id="rAIout" style="margin-top:12px"></div></div><div id="rOut"></div>';
+'<div class="row" style="margin-top:14px"><button class="btn" id="rMake">📅 রুটিন বানাও</button>' + (SITE.aiOn && F().aiChat ? '<button class="btn ghost" id="rAI">🤖 AI দিয়ে রুটিন ও পরামর্শ</button>' : '') + '</div><div id="rAIout" style="margin-top:12px"></div></details>' + (r ? '' : '<div id="rOut"></div>');
+document.getElementById('rOwn').onclick = () => routineEdit(P);
 const drawSubs = () => {
 const sec = document.getElementById('rSec').value, list = subsFor(sec), chosen = cfg.subs.filter(s => list.some(([k]) => k === s));
 const sel = chosen.length ? chosen : list.map(([k]) => k);
@@ -3602,7 +3758,8 @@ drawSubs();
 document.getElementById('rSec').onchange = () => { cfg.subs = []; drawSubs(); };
 document.getElementById('rSubs').onchange = e => { const l = e.target.closest('label'); if (l) l.classList.toggle('on', e.target.checked); };
 const read = () => Object.assign(cfg, { sec: document.getElementById('rSec').value, start: document.getElementById('rStart').value || '16:00', hours: +document.getElementById('rH').value, len: +document.getElementById('rLen').value, brk: +document.getElementById('rBrk').value, off: +document.getElementById('rOff').value, hard: document.getElementById('rHard').value, subs: [...document.querySelectorAll('#rSubs input:checked')].map(i => i.value) });
-document.getElementById('rMake').onclick = () => {
+document.getElementById('rMake').onclick = async () => {
+if (r && r.own && !await new Promise(ok => { const m = modal('<h3>আগের রুটিন বদলে যাবে</h3><p class="mute">তোমার নিজের বানানো রুটিনের জায়গায় নতুন রুটিন বসবে।</p><div class="row"><button class="btn warm" id="yes">ঠিক আছে</button><button class="btn ghost" id="no">Cancel</button></div>'); m.querySelector('#no').onclick = () => { closeModal(); ok(false); }; m.querySelector('#yes').onclick = () => { closeModal(); ok(true); }; })) return;
 read(); if (!cfg.subs.length) return toast('অন্তত একটা বিষয় বাছাই করো');
 const pool = cfg.subs.slice(); if (cfg.hard && pool.includes(cfg.hard)) pool.push(cfg.hard);
 const n = Math.max(1, Math.floor(cfg.hours * 60 / (cfg.len + cfg.brk))), [h0, m0] = cfg.start.split(':').map(Number);
@@ -3617,9 +3774,9 @@ const ai = document.getElementById('rAI');
 if (ai) ai.onclick = () => { read(); aiInto(document.getElementById('rAIout'), 'আমি ' + secLabel(cfg.sec) + ' পরীক্ষার্থী। আমার বিষয়: ' + cfg.subs.map(subLabel).join(', ') + '। দিনে ' + cfg.hours + ' ঘণ্টা পড়তে পারি, ' + cfg.start + ' থেকে শুরু।' + (cfg.hard ? ' ' + subLabel(cfg.hard) + ' এ আমি দুর্বল।' : '') + ' আমার জন্য একটা সাপ্তাহিক পড়ার রুটিন (শনি থেকে শুক্র) আর ৫টা কাজের পরামর্শ দাও। ছোট করে, টেবিলের বদলে দিন ধরে তালিকা দাও।'); };
 if (r) {
 const di = (new Date().getDay() + 1) % 7; // Saturday = 0
-const lab = v => v === 'rest' ? '🌿 ছুটি' : v === 'rev' ? '🔁 রিভিশন' : v === 'test' ? '📝 মডেল টেস্ট' : (SUBJECTS.find(x => x[0] === v) || ['', '📘'])[1] + ' ' + subLabel(v);
-const cls = v => v === 'rest' ? 'rest' : v === 'rev' ? 'rev' : v === 'test' ? 'test' : 'sub-' + subKey(v);
-const todayList = r.grid[di].map((v, i) => [v, r.rows[i], i]).filter(([v]) => v !== 'rest');
+const lab = routineLabel;
+const cls = v => !v ? 'none' : v[0] === '~' ? 'own' : v === 'rest' ? 'rest' : v === 'rev' ? 'rev' : v === 'test' ? 'test' : 'sub-' + subKey(v);
+const todayList = r.grid[di].map((v, i) => [v, r.rows[i], i]).filter(([v]) => v && v !== 'rest');
 const tdone = store.get('rtoday_' + todayKey(), []);
 const doneN = todayList.filter(([, , i]) => tdone.includes(i)).length;
 // find the class happening right now, or the next one, so today's plan is easy to read at a glance
@@ -3639,14 +3796,15 @@ document.getElementById('rOut').innerHTML = '<div class="card today-card" style=
 '<div class="card routine" id="rCard"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div><h3>📅 আমার সাপ্তাহিক রুটিন</h3><div class="small mute">' + esc(secLabel(r.sec)) + ' · যেকোনো ঘরে চাপ দিয়ে বিষয় বদলাতে পারো</div></div><div class="row" style="gap:6px"><button class="btn sm ghost" id="rPrint">🖨 Print / PDF</button></div></div>' +
 '<div class="scroll rtable"><table><thead><tr><th>⏰ সময়</th>' + DAYS.map((d, i) => '<th' + (i === di ? ' class="today"' : '') + '>' + d + '</th>').join('') + '</tr></thead><tbody>' +
 r.rows.map((t, s) => '<tr><td class="rtime">' + esc(t) + '</td>' + r.grid.map((col, d) => '<td' + (d === di && s === nowIdx ? ' class="rnow-cell"' : '') + '><button class="rcell ' + cls(col[s]) + '" data-cell="' + d + ',' + s + '">' + esc(lab(col[s])) + '</button></td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
-'<div class="rdays">' + DAYS.map((d, di2) => '<div class="rday' + (di2 === di ? ' today' : '') + '"><b>' + d + 'বার' + (di2 === di ? ' · আজ' : '') + '</b>' + r.rows.map((t, s) => '<button class="rrow' + (di2 === di && s === nowIdx ? ' now' : di2 === di && s === nextIdx ? ' next' : '') + '" data-cell="' + di2 + ',' + s + '"><span class="small mute">' + esc(t) + '</span><span class="rcell ' + cls(r.grid[di2][s]) + '">' + esc(lab(r.grid[di2][s])) + '</span></button>').join('') + '</div>').join('') + '</div>' +
-'<div class="rlegend">' + [...new Set(r.grid.flat())].map(v => '<span class="rcell ' + cls(v) + '">' + esc(lab(v)) + '</span>').join('') + '</div>' +
+'<div class="rdays">' + DAYS.map((d, di2) => !r.grid[di2].some(Boolean) ? '' : '<div class="rday' + (di2 === di ? ' today' : '') + '"><b>' + d + 'বার' + (di2 === di ? ' · আজ' : '') + '</b>' + r.rows.map((t, s) => !r.grid[di2][s] ? '' : '<button class="rrow' + (di2 === di && s === nowIdx ? ' now' : di2 === di && s === nextIdx ? ' next' : '') + '" data-cell="' + di2 + ',' + s + '"><span class="small mute">' + esc(t) + '</span><span class="rcell ' + cls(r.grid[di2][s]) + '">' + esc(lab(r.grid[di2][s])) + '</span></button>').join('') + '</div>').join('') + '</div>' +
+'<div class="rlegend">' + [...new Set(r.grid.flat())].filter(Boolean).map(v => '<span class="rcell ' + cls(v) + '">' + esc(lab(v)) + '</span>').join('') + '</div>' +
 '<p class="small mute" style="margin:8px 0 0">💡 প্রতিটা সেশনের পর বিরতি নাও। রাতে ঘুমানোর আগে ১০ মিনিট রিভিশন।</p></div>';
 document.getElementById('rPrint').onclick = () => window.print();
 P.querySelectorAll('[data-cell]').forEach(b => b.onclick = () => {
 const [d, sIdx] = b.dataset.cell.split(',').map(Number), cur = r.grid[d][sIdx];
-const opts = cfg.subs.concat(['rev', 'test', 'rest']);
-const m = modal('<h3>' + DAYS[d] + 'বার · ' + esc(r.rows[sIdx]) + '</h3><p class="small mute">এই সময়ে কী পড়বে?</p><div class="row" style="gap:8px">' + opts.map(v => '<button class="rcell big ' + cls(v) + (v === cur ? ' sel' : '') + '" data-pick="' + v + '">' + esc(lab(v)) + '</button>').join('') + '</div><div class="row" style="margin-top:14px"><button class="btn ghost" id="no">Cancel</button></div>');
+const opts = [...new Set(cfg.subs.concat(cur && cur !== '~' ? [cur] : [], ['rev', 'test', 'rest']))];
+const m = modal('<h3>' + DAYS[d] + 'বার · ' + esc(r.rows[sIdx]) + '</h3><p class="small mute">এই সময়ে কী পড়বে?</p><div class="row" style="gap:8px">' + opts.map(v => '<button class="rcell big ' + cls(v) + (v === cur ? ' sel' : '') + '" data-pick="' + v + '">' + esc(lab(v)) + '</button>').join('') + '</div><form class="linkbox" id="rtF" style="margin-top:12px"><input type="text" id="rtI" maxlength="40" placeholder="✏️ নিজে লেখো, যেমন: কোচিং"><button class="btn">বসাও</button></form><div class="row" style="margin-top:14px"><button class="btn ghost" id="no">Cancel</button></div>');
+m.querySelector('#rtF').onsubmit = e => { e.preventDefault(); const v = m.querySelector('#rtI').value.trim(); if (!v) return; r.grid[d][sIdx] = '~' + v; r.own = 1; store.set('routine', r); closeModal(); routinePane(P); toast('রুটিন আপডেট ✓'); };
 m.querySelector('#no').onclick = closeModal;
 m.querySelectorAll('[data-pick]').forEach(x => x.onclick = () => { r.grid[d][sIdx] = x.dataset.pick; store.set('routine', r); closeModal(); routinePane(P); toast('রুটিন আপডেট ✓'); });
 });
@@ -4466,6 +4624,65 @@ markStudied(); go.disabled = false;
 }
 
 /* ================= 🧠 মনে রাখার ছন্দ (AI) ================= */
+/* ---------- 📱 study content kept on the phone ----------
+   The first request of the app (boot) also brings short marks of the lists. Same mark = nothing changed = no request at all. */
+let MARKS = null, MARKS_AT = 0;
+const MARK_OF = { listPdfs: 'pdfs', listCourses: 'courses', engBookList: 'eng', qbCounts: 'qb', qbUnis: 'qb', gbList: 'qb' };
+const markOf = fn => MARKS && Date.now() - MARKS_AT < 5 * 60000 ? MARKS[MARK_OF[fn] || fn] || '' : '';
+const offMB = n => n < 1048576 ? bnNum(Math.max(1, Math.round(n / 1024))) + ' KB' : bnNum((n / 1048576).toFixed(1)) + ' MB';
+const dcKey = (fn, a) => location.origin + '/__oe_data/' + fn + '?' + encodeURIComponent(JSON.stringify(a));
+const OFF_STEP = 12; // grammar pages in one request
+async function offTopic(t, on) { // one whole grammar topic: 12 pages with one request, not 12 requests
+for (let from = 0; from < t.pages; from += OFF_STEP) {
+const r = await api0('gramPack', t.id, from), L = (r && r.pages) || [];
+for (const p of L) await dcPut(dcKey('gramPage', [t.id, p.k]), p);
+if (on) on(Math.min(t.pages, from + OFF_STEP), t.pages);
+if (!L.length) break;
+}
+await api('gramQs', t.id).catch(() => null);
+}
+async function offState() { // what is on the phone now: key → bytes
+const o = {}; try { const c = await dcOpen(); if (c) for (const q of await c.keys()) { const r = await c.match(q), m = decodeURIComponent(q.url.split('/__oe_data/')[1] || ''); if (r) o[m] = (await r.blob()).size; } } catch (e) {}
+return o;
+}
+async function offlinePage() {
+stopTimer(); await siteReady; paintNav('offline'); setBack(studentHome); toTop();
+const f = F(), my = {}; let sec = store.get('offSec', '') || classSection(getMe().cls) || '', busy = false;
+app.innerHTML = '<div class="lift" id="offR"><h2>📱 ফোনে রাখো</h2><p class="mute" style="margin:4px 0 14px">যেটা নামাবে সেটা ফোনেই থাকবে। পরে নেট ছাড়াও পড়তে পারবে, আর সাথে সাথে খুলবে।</p><div id="offB"><div class="skel"></div></div></div>';
+const alive = () => document.getElementById('offR');
+if (isLocked()) { document.getElementById('offB').innerHTML = '<p class="notice">' + LOCK_MSG + '</p>'; return; }
+const [counts, gram] = await Promise.all([f.qbOn ? api('qbCounts').catch(() => null) : null, f.engOn ? gkList().catch(() => null) : null]);
+const secs = SECTIONS.filter(([k]) => secOn(k) && Object.keys(counts || {}).some(x => x.split('|')[0] === k && counts[x]));
+if (!secs.some(s => s[0] === sec)) sec = (secs[0] || [''])[0];
+const topics = (gram && gram.topics) || [];
+const draw = async () => {
+if (!alive()) return;
+const S = await offState(), keys = Object.keys(S), box = document.getElementById('offB'); if (!box) return;
+const sum = p => keys.filter(p).reduce((a, k) => a + S[k], 0), has = (s, u) => S['qbList?' + JSON.stringify([s, u])];
+const inT = t => { let n = 0; for (let k = 0; k < t.pages; k++) if (S['gramPage?' + JSON.stringify([t.id, k])]) n++; return n; };
+const row = (id, ic, t, s, ok) => '<div class="off-r"><i>' + ic + '</i><span><b>' + esc(t) + '</b><small id="offS_' + id + '">' + s + '</small></span>' + (ok ? '<em>✓ ফোনে আছে</em>' : '<button class="btn sm" data-off="' + id + '">⬇️ নামাও</button>') + '</div>';
+const subs = Object.keys(counts || {}).filter(k => k.split('|')[0] === sec && counts[k]).sort((a, b) => counts[b] - counts[a]);
+Object.keys(my).forEach(k => delete my[k]);
+const qr = subs.map((k, i) => { const u = k.split('|')[1], z = has(sec, u); my['q' + i] = async () => { const s2 = sec; await qbLoad(s2, u); const c = await dcOpen(); for (let n = 0; c && n < 20 && !await c.match(dcKey('qbList', [s2, u])); n++) await new Promise(r => setTimeout(r, 100)); }; return row('q' + i, (SUBJECTS.find(x => x[0] === u) || ['', '📘'])[1], (SUBJECTS.find(x => x[0] === u) || [])[2] || subLabel(u), bnNum(counts[k]) + 'টি প্রশ্ন' + (z ? ' · ' + offMB(z) : ''), z); }).join('');
+const gr = topics.map((t, i) => { const n = inT(t); my['g' + i] = on => offTopic(t, on); return row('g' + i, '📗', t.title, bnNum(t.pages) + ' পৃষ্ঠা' + (n && n < t.pages ? ' · ' + bnNum(n) + 'টা আছে' : ''), n >= t.pages); }).join('');
+const tot = sum(() => true), open = [...box.querySelectorAll('details')].map(d => d.open);
+box.innerHTML = '<div class="card off-t"><b>' + offMB(tot || 1) + '</b><span>পড়ার জিনিস এখন ফোনে জমা আছে</span></div>' +
+(qr ? '<div class="card"><h3>🗂 প্রশ্ন ব্যাংক</h3><div class="chips" style="margin:10px 0">' + secs.map(([k, ic, l]) => '<button class="subc' + (k === sec ? ' on' : '') + '" data-ofs="' + k + '">' + ic + ' ' + l + '</button>').join('') + '</div>' + qr + (subs.some(k => !has(sec, k.split('|')[1])) ? '<button class="btn warm" style="margin-top:12px" id="offAll">⬇️ এই ক্লাসের সব বিষয় নামাও</button>' : '') + '</div>' : '') +
+(gr ? '<details class="card"' + (open[0] ? ' open' : '') + '><summary class="rt-sum">📗 Grammar বই · ' + bnNum(topics.length) + 'টি টপিক</summary>' + gr + '</details>' : '') +
+'<div class="card"><h3>✅ যা নিজে থেকেই ফোনে থাকে</h3><p class="small" style="margin:6px 0 12px;line-height:1.8">যে প্রশ্ন, Grammar পৃষ্ঠা, কোর্সের তালিকা আর AI ব্যাখ্যা একবার খুলেছ, নিজের PDF, রুটিন, ভুলের খাতা, আর চলমান পরীক্ষার উত্তর।</p><button class="btn sm ghost" id="offDel">🗑 নামানো পড়া মুছে জায়গা খালি করো</button></div>';
+box.querySelectorAll('[data-ofs]').forEach(b => b.onclick = () => { if (busy) return; sec = b.dataset.ofs; store.set('offSec', sec); draw(); });
+const get = async ids => {
+if (busy) return; if (!navigator.onLine) return toast('নামাতে ইন্টারনেট লাগবে'); busy = true; let bad = '';
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+for (const id of ids) { const s = document.getElementById('offS_' + id), fn = my[id]; if (!alive()) break; if (s) s.textContent = 'নামছে…'; try { await fn((a, b) => { if (s) s.textContent = 'নামছে… ' + bnNum(a) + '/' + bnNum(b); }); } catch (e) { bad = e.message; break; } }
+busy = false; if (!alive()) return; toast(bad || '✓ ফোনে নেমেছে, এখন নেট ছাড়াও পড়তে পারবে'); draw();
+};
+box.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { b.disabled = true; get([b.dataset.off]); });
+const all = document.getElementById('offAll'); if (all) all.onclick = () => { const ids = [...box.querySelectorAll('[data-off^=q]')].map(b => b.dataset.off); if (!ids.length) return toast('সব আগে থেকেই ফোনে আছে'); all.disabled = true; get(ids); };
+document.getElementById('offDel').onclick = () => { const m = modal('<h3>🗑 নামানো পড়া মুছবে?</h3><p class="mute">প্রশ্ন ব্যাংক আর Grammar এর নামানো কপি মুছবে। নিজের PDF, রুটিন, ভুলের খাতা আর রেজাল্ট থাকবে। পরে আবার নামাতে পারবে।</p><div class="row"><button class="btn danger" id="yes">হ্যাঁ, মুছো</button><button class="btn ghost" id="no">Cancel</button></div>'); m.querySelector('#no').onclick = closeModal; m.querySelector('#yes').onclick = async () => { closeModal(); await window.oeClearDataCache(); toast('জায়গা খালি হয়েছে'); draw(); }; };
+};
+draw();
+}
 async function memoPage() {
 stopTimer(); await siteReady; paintNav('memo');
 hero('🧠 মনে রাখার ছন্দ', 'কঠিন পড়া দাও, AI সহজ ছন্দ, মনে রাখার কোড আর মজার কৌশল বানিয়ে দেবে। প্রতিটা লাইন কোন তথ্য মনে করায় সেটাও বলে দেবে।', false);
@@ -4561,7 +4778,7 @@ try { store.set(lk, r); const idx = store.get('gpgKeys', []); idx.push(lk); whil
 return r;
 }
 // a page that was just cleaned: keep the clean one on the phone
-function gkKeep(id, k, pg) { try { const c = Object.assign({}, pg); delete c.clWait; delete c.clErr; delete c.bnWait; store.set('gpg_' + pg.ver + '_' + id + '|' + k, c); dcPut(location.origin + '/__oe_data/gramPage?' + encodeURIComponent(JSON.stringify([id, k])), c); } catch (e) {} }
+function gkKeep(id, k, pg) { try { const c = Object.assign({}, pg); delete c.clWait; delete c.clErr; delete c.fill; delete c.filled; delete c.bnWait; store.set('gpg_' + pg.ver + '_' + id + '|' + k, c); dcPut(location.origin + '/__oe_data/gramPage?' + encodeURIComponent(JSON.stringify([id, k])), c); } catch (e) {} }
 async function gkQs(id) { if (!GB.qs[id]) GB.qs[id] = await api('gramQs', id); return GB.qs[id]; }
 const gbPct = (t, p) => t.pages ? Math.round(((p && p.r) || []).length * 100 / t.pages) : 0;
 // group grammar topics into friendly sections (first match wins; works for any book)
@@ -4599,18 +4816,20 @@ P.innerHTML = '<div class="card gb-head"><div class="ring">' + ringSvg(pct, 'var
 const tCard = t => { const p = pr[t.id] || {}, pc = gbPct(t, p); return '<button class="card gcard gb-t' + (pc >= 100 ? ' ok' : '') + '" data-gbt="' + t.id + '" data-k="' + (p.last || 0) + '"><span class="gb-n">' + t.n + (pc >= 100 ? ' ✓' : '') + '</span><span style="flex:1;min-width:0"><b>' + esc(t.title) + '</b><span class="small mute" style="display:block">' + esc(t.bn) + '</span><span class="small" style="display:block">📄 ' + t.pages + ' পৃষ্ঠা · 📝 ' + t.qs + ' MCQ' + (p.best ? ' · সেরা ' + p.best + '%' : '') + '</span><span class="meter" style="display:block;height:6px;margin-top:6px"><i style="width:' + pc + '%;background:var(--ok)"></i></span></span></button>'; };
 // render the GB_GROUPS collapsible sections for one set of topics
 const groupHtml = ts => {
-  const groups = {};
+  const groups = {}; let first = true;
+  const here = last && ts.includes(last) ? gbGroupOf(last) : '';
   ts.forEach(t => { const g = gbGroupOf(t); (groups[g] = groups[g] || []).push(t); });
   const order = GB_GROUPS.map(x => x[0]).concat(['other']);
   return order.filter(g => groups[g] && groups[g].length).map(g => {
     const list = groups[g], gl = GB_GROUP_LABEL[g] || g;
     const done = list.filter(t => gbPct(t, pr[t.id] || {}) >= 100).length;
-    return '<details class="gb-group" open><summary><span class="gb-gi">' + (GB_GROUP_ICON[g] || '📚') + '</span><b>' + esc(gl) + '</b><span class="gb-gc">' + done + '/' + list.length + '</span></summary><div class="gb-list">' + list.map(tCard).join('') + '</div></details>';
+    const op = here ? g === here : first; first = false;
+    return '<details class="gb-group"' + (op ? ' open' : '') + '><summary><span class="gb-gi">' + (GB_GROUP_ICON[g] || '📚') + '</span><b>' + esc(gl) + '</b><span class="gb-gc">' + (done === list.length ? '✓ শেষ' : done ? bnNum(done) + '/' + bnNum(list.length) + ' শেষ' : bnNum(list.length) + ' টপিক') + '</span></summary><div class="gb-list">' + list.map(tCard).join('') + '</div></details>';
   }).join('');
 };
 // flat list in book order (1, 2, 3 …) — the default, so numbers never jump and cards fill evenly
 const flatHtml = ts => '<div class="gb-list">' + ts.slice().sort((a, b) => (a.n || 0) - (b.n || 0)).map(tCard).join('') + '</div>';
-const bodyHtml = ts => (store.get('gbView', 'seq') === 'cat' ? groupHtml(ts) : flatHtml(ts));
+const bodyHtml = ts => (store.get('gbView', 'cat') === 'cat' ? groupHtml(ts) : flatHtml(ts));
 const draw = q => {
 q = (q || '').toLowerCase().trim();
 const ts = topics.filter(t => !q || (t.n + ' ' + t.title + ' ' + t.bn + ' ' + bookOf(t)).toLowerCase().includes(q));
@@ -4624,7 +4843,7 @@ L.innerHTML = bookOrder.map((bk, i) => {
   return '<details class="gb-book" open><summary><span class="gb-bi">📘</span><b>' + esc(bk) + '</b><span class="gb-gc">' + list.length + ' টপিক · পড়েছো ' + rd + '/' + tp + ' পৃষ্ঠা</span></summary><div class="gb-book-in">' + bodyHtml(list) + '</div></details>';
 }).join('') || '<div class="card empty">কিছু পাওয়া যায়নি।</div>';
 };
-const syncView = () => { const v = store.get('gbView', 'seq'); P.querySelectorAll('.gb-vt').forEach(b => b.classList.toggle('on', b.dataset.gv === v)); };
+const syncView = () => { const v = store.get('gbView', 'cat'); P.querySelectorAll('.gb-vt').forEach(b => b.classList.toggle('on', b.dataset.gv === v)); };
 P.querySelectorAll('.gb-vt').forEach(b => b.onclick = () => { store.set('gbView', b.dataset.gv); syncView(); draw(document.getElementById('gbS').value); });
 syncView(); draw(); document.getElementById('gbS').oninput = e => draw(e.target.value);
 if (GB.listY) { const y = GB.listY; GB.listY = 0; requestAnimationFrame(() => window.scrollTo(0, y)); } // returning from a topic → keep place
@@ -4670,6 +4889,47 @@ function gbParseOpts(lines) {
   return { opts: opts, ans: ans };
 }
 // one block of the book → html (book's own words shown exactly; options one per line; Bangla below)
+/* ---------- 📗 one page of the grammar book as calm sections: heading → rule → examples → remember → question ----------
+   The book's words and their order stay. A colour always means the same thing. */
+const gbHasBn = s => (String(s || '').match(/[\u0980-\u09FF]/g) || []).length;
+const gbMostBn = s => gbHasBn(s) > String(s || '').length * .3;
+// the Bangla of a question must not tell the answer; it is not shown when the question itself is Bangla
+function gbQBn(q, bn) {
+const flat = s => String(s).toLowerCase().replace(/[^a-z\u0980-\u09ff]/g, '');
+bn = String(bn || '').replace(/[\s।,(\[]*(সঠিক\s*)?(উত্তর(টি)?|answer|ans)\s*(হলো|হবে|হল|is)?\s*[:ঃ=\-–—.][\s\S]*$/i, '').trim();
+return !gbHasBn(bn) || gbMostBn(q) || flat(bn) === flat(q) ? '' : bn;
+}
+const gbIsOpt = s => /^\(?[aA][).]\s*\S/.test(s) && gbParseOpts([s]).opts.length > 1;
+// does this clean page still miss Bangla under some English line?
+const gbMiss = cl => (cl.f || 0) < 2 && cl.L.some(l => { const s = String(l[0]); return l[1] !== 'm' && !/^\(?[a-e][).]\s/i.test(s) && !/^Ans\b/i.test(s) && !(l[1] === 'h' && !/\?|^\d+[.)]/.test(s)) && (s.match(/[A-Za-z]{2,}/g) || []).length > 2 && !gbMostBn(s) && gbHasBn(l[2]) < 3; });
+function gbPageHtml(cl, h) { // h: { bnBox, srcTag, sayB, clOpt, mCard }
+const L = cl.L.map(l => [String(l[0] == null ? '' : l[0]).trim(), l[1], l[2], l[3]]).filter(l => l[1] === 'm' || !gbNoise(l[0]));
+let out = '', sec = false, ex = false;
+const endEx = () => { if (ex) { out += '</div>'; ex = false; } }, end = () => { endEx(); if (sec) { out += '</section>'; sec = false; } }, open = () => { if (!sec) { out += '<section class="gs">'; sec = true; } };
+const bnOf = (s, bn) => gbMostBn(s) || !gbHasBn(bn) ? '' : h.bnBox(bn);
+for (let i = 0; i < L.length; i++) {
+const [s, k, bn, src] = L[i];
+if (k === 'm') { const m = (cl.m || [])[+s]; if (m) { end(); out += h.mCard(m); } continue; }
+// a question of the book: its line, then the options (on one or more lines), then "Ans: b"
+const nx = L[i + 1], q = nx && nx[1] !== 'm' && !gbIsOpt(s) && gbIsOpt(nx[0]) && (k === 'h' || k === 'q' || /^\d+\s*[.)]|[?:]\s*$|_{2,}|…|\.{3}/.test(s));
+if (q || gbIsOpt(s)) {
+let j = q ? i + 1 : i, o = '';
+while (L[j] && L[j][1] !== 'm' && (o ? /^\(?[b-eB-E][).]\s*\S/.test(L[j][0]) : true)) o += (o ? ' ' : '') + L[j++][0];
+if (L[j] && /^Ans(wer)?\b\W*[a-e]\b\W*$/i.test(L[j][0])) o += ' Ans: ' + L[j++][0].match(/([a-e])\W*$/i)[1];
+const oh = h.clOpt(o);
+if (oh) { end(); out += '<div class="gb-q">' + (q ? '<div class="gb-qt">' + esc(s) + ' ' + h.sayB(s) + '</div>' + h.srcTag(src) + h.bnBox(gbQBn(s, bn)) : '') + oh + '</div>'; i = j - 1; continue; }
+}
+const wl = gbWordList(s);
+if (wl) { endEx(); open(); out += wl + bnOf(s, bn); continue; }
+if (k === 'h' && s.length < 90) { end(); open(); out += '<h4 class="gs-h">' + esc(s) + h.srcTag(src) + '</h4>' + bnOf(s, bn); continue; }
+open();
+const line = '<div class="gs-l' + (k === 'r' || k === 'h' ? ' r' : k === 'a' ? ' a' : '') + '">' + esc(s) + (gbMostBn(s) ? '' : ' ' + h.sayB(s)) + h.srcTag(src) + bnOf(s, bn) + '</div>';
+if (gbNote(s)) { endEx(); out += '<div class="gs-n"><b>💡 মনে রাখো</b>' + line + '</div>'; }
+else if (k === 'e' || /^\s*(e\.?\s?g\.?|ex(ample)?s?\s*[:.\-]|যেমন|উদাহরণ)/i.test(s)) { if (!ex) { out += '<div class="gs-e"><b>✏️ উদাহরণ</b>'; ex = true; } out += line; }
+else { endEx(); out += line; }
+}
+end(); return out;
+}
 function gbBlock(b, i, bn, qs) {
 const say = s => s.length < 400 ? ' <button class="say" data-say="' + esc(s.replace(/\[[^\]]*\]/g, '')) + '" aria-label="Listen">🔊</button>' : '';
 const bnHtml = bn[i] != null ? '<div class="gb-bn">' + esc(bn[i]).replace(/\n/g, '<br>') + '</div>' : (bn._wait && (Array.isArray(b) ? b[1] : b.e)) ? '<div class="gb-bn wait">…</div>' : '';
@@ -4689,7 +4949,7 @@ if (opts.length >= 2) {
 // for MCQ blocks rendered as clean options, skip the Bangla line that only repeats English options
 const showBn = !(opts.length >= 2);
 const ansLine = (ansL && opts.length >= 2) ? '' : (q ? '<div class="gb-ans">✔ সঠিক উত্তর: <b>' + esc(L[q.a] + ') ' + q.o[q.a]) + '</b></div>' : b.a ? '<div class="gb-ans">✔ সঠিক উত্তর: <b>' + esc(String(b.a)) + '</b></div>' : '');
-return '<div class="gb-q"><div class="gb-qt">' + esc(b.r[0]) + say(b.r[0]) + '</div>' + body + ansLine + (showBn ? bnHtml : '') + '</div>';
+return '<div class="gb-q"><div class="gb-qt">' + esc(b.r[0]) + say(b.r[0]) + '</div>' + (showBn ? bnHtml : bn[i] != null && gbQBn(b.r[0], String(bn[i]).split('\n')[0]) ? '<div class="gb-bn">' + esc(gbQBn(b.r[0], String(bn[i]).split('\n')[0])) + '</div>' : '') + body + ansLine + '</div>';
 }
 const gbExp = q => [q.w, q.bn ? 'অর্থ: ' + q.bn : '', q.s ? '(' + q.s + ')' : '', 'বইয়ের পৃষ্ঠা ' + q.p].filter(Boolean).join(' · ');
 async function gbTopic(P, id, k) {
@@ -4706,7 +4966,7 @@ P.innerHTML = '<div class="row" style="justify-content:space-between;margin-bott
 '<div class="row gb-nav" style="margin-top:10px"><button class="btn sm ghost" id="gbPrev">← আগের পৃষ্ঠা</button><select id="gbJump" aria-label="পৃষ্ঠা">' + Array.from({ length: t.pages }, (_, i) => '<option value="' + i + '"' + (i === k ? ' selected' : '') + '>পৃষ্ঠা ' + (i + 1) + ' / ' + t.pages + '</option>').join('') + '</select><button class="btn sm" id="gbNext">পরের পৃষ্ঠা →</button></div>' +
 '<div class="row" style="gap:14px;margin-top:8px;align-items:center"><label class="small row" style="gap:6px"><input type="checkbox" id="gbOnlyEn"' + (store.get('gbHideBn', false) ? '' : ' checked') + '> বাংলা অর্থ দেখাও</label><span class="gb-fs"><span class="small mute">লেখার আকার</span><button id="gbFsD" aria-label="ছোট">A−</button><button id="gbFsU" aria-label="বড়">A+</button></span>' + rateSelHtml() + '</div></div>' +
 '<div id="gbBody" class="card gb-body" style="margin-top:12px"></div>' +
-'<div class="row gb-nav" style="margin-top:10px"><button class="btn sm ghost" id="gbPrev2">← আগের পৃষ্ঠা</button><span class="small mute" id="gbWhere"></span><button class="btn sm" id="gbNext2">পরের পৃষ্ঠা →</button></div>' +
+'<div class="row gb-nav gb-dock"><button class="btn sm ghost" id="gbPrev2">← আগের পৃষ্ঠা</button><span class="small mute" id="gbWhere"></span><button class="btn sm" id="gbNext2">পরের পৃষ্ঠা →</button></div>' +
 '<div class="card" style="margin-top:16px;border-left:5px solid var(--sun)" id="gbSumC"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🧾 টপিকের সারাংশ (মনে রাখার জন্য)</h3><button class="btn sm warm" id="gbSumB">' + (store.get('gsum_' + id, null) ? '📖 সারাংশ দেখো' : '🤖 সারাংশ বানাও') + '</button></div><p class="small mute" style="margin:4px 0 0">পুরো টপিক পড়া শেষ হলে এক নজরে মূল নিয়মগুলো, উদাহরণ আর মনে রাখার কৌশল। একবার বানালে ফোনে থেকে যাবে।</p><div id="gbSum" style="margin-top:10px"></div></div>' +
 '<div class="card" style="margin-top:16px" id="gbExam"><h3>📝 এই টপিকের পরীক্ষা (বইয়ের MCQ)</h3><p class="small mute" style="margin:4px 0 10px">বইয়ে এই টপিকে যে প্রশ্নগুলো আছে সেগুলো দিয়েই পরীক্ষা। প্রতিটা উত্তরের পর সাথে সাথে ঠিক/ভুল আর সঠিক উত্তর দেখাবে।' + (gbProg()[id] && gbProg()[id].best ? ' তোমার সেরা: <b>' + gbProg()[id].best + '%</b>' : '') + '</p><div id="gbSets" class="row" style="gap:8px;flex-wrap:wrap"></div>' +
 '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ghost" id="gbAIq">🤖 AI দিয়ে আরো গুরুত্বপূর্ণ প্রশ্ন দাও</button><button class="btn sm ghost" id="gbAIx">🤖 টপিকটা সহজ করে বুঝিয়ে দাও</button><button class="btn sm warm" id="gbAIm">💡 মনে রাখার কৌশল + উদাহরণ</button></div><div id="gbAI" style="margin-top:10px"></div><div id="gbQuiz" style="margin-top:12px"></div></div>' +
@@ -4743,24 +5003,20 @@ const srcTag = s => s ? '<div class="gb-src">' + String(s).split(/\s*[;|\n]\s*/)
 const sayB = s => '<button class="say" data-say="' + esc(String(s).replace(/\[[^\]]*\]/g, '').slice(0, 400)) + '" aria-label="Listen">🔊</button>';
 const hasBn = s => /[\u0980-\u09FF]/.test(s);
 // one question of the book: source small and apart, options, Bangla meaning, why the answer is right
-const mCard = m => '<div class="gb-q"><div class="gb-qt">' + esc(m.q) + ' ' + sayB(m.q) + '</div>' + srcTag(m.s) + '<div class="gb-opts">' + (m.o || []).map((o, j) => '<div class="gb-opt' + (j === m.a ? ' right' : '') + '"><span class="gb-ol">' + 'abcde'[j] + ')</span><span class="gb-ot">' + esc(o) + '</span>' + (j === m.a ? '<span class="gb-tick">✓</span>' : '') + '</div>').join('') + '</div>' + bnBox(m.bn) + (m.w ? '<div class="gb-why"><b>💡 কেন এটা ঠিক?</b> ' + esc(m.w) + '</div>' : '') + '</div>';
-const clHtml = cl => cl.L.map(([s, k, bn, src]) => {
-  if (k === 'm') { const m = (cl.m || [])[+s]; return m ? mCard(m) : ''; }
-  if (gbNoise(s)) return ''; // hide scanned page-footer noise (e.g. "MASTER | 174")
-  if (hasBn(s) && (s.match(/[\u0980-\u09FF]/g) || []).length > s.length * .3) bn = ''; // a Bangla line needs no meaning below it
-  if (k === 'o') { const oh = clOpt(s); if (oh) return oh; } // options: one per line, answer highlighted, skip redundant bn
-  if (k !== 'o') { const wl = gbWordList(s); if (wl) return wl + bnBox(bn); } // word/meaning lists → neat rows
-  return '<div class="gb-x gk-' + esc(k) + (gbNote(s) ? ' note' : '') + '">' + esc(s) + (bn ? ' ' + sayB(s) : '') + srcTag(src) + bnBox(bn) + '</div>';
-}).join('');
+const mCard = m => '<div class="gb-q"><div class="gb-qt">' + esc(m.q) + ' ' + sayB(m.q) + '</div>' + srcTag(m.s) + bnBox(gbQBn(m.q, m.bn)) + '<div class="gb-opts">' + (m.o || []).map((o, j) => '<div class="gb-opt' + (j === m.a ? ' right' : '') + '"><span class="gb-ol">' + 'abcde'[j] + ')</span><span class="gb-ot">' + esc(o) + '</span>' + (j === m.a ? '<span class="gb-tick">✓</span>' : '') + '</div>').join('') + '</div>' + (m.w ? '<div class="gb-why"><b>💡 কেন এটা ঠিক?</b> ' + esc(m.w) + '</div>' : '') + '</div>';
+const clHtml = cl => gbPageHtml(cl, { bnBox, srcTag, sayB, clOpt, mCard });
 const paint = () => {
 const ocr = pg.b.map((b, i) => gbBlock(b, i, pg.bn || { _wait: pg.bnWait }, qsRaw)).join('');
 const hasQ = pg.cl ? pg.cl.m.length : pg.b.some(b => !Array.isArray(b) && b.k != null);
 body.innerHTML = '<div class="small mute gb-pno">📖 বইয়ের পৃষ্ঠা ' + pg.p + (pg.cl ? ' · ✨ পরিষ্কার করা' : '') + '</div>' +
 (pg.clWait ? '<p class="notice">🤖 AI লেখাগুলো পরিষ্কার করছে আর বাংলা অর্থ লিখছে… (৩০-৬০ সেকেন্ড, শুধু প্রথমবার)। ততক্ষণ বইয়ের লেখা দেখো।</p>' : '') +
+(pg.fill ? '<p class="notice small">🤖 যে লাইনে বাংলা ছিল না, AI সেখানে বাংলা বসাচ্ছে…</p>' : '') +
 (pg.clErr ? '<p class="notice">' + esc(pg.clErr) + '</p>' : '') +
 (pg.cl ? clHtml(pg.cl) + '<details style="margin-top:12px"><summary class="small mute">স্ক্যান থেকে পাওয়া পুরোনো লেখা দেখাও</summary>' + ocr + '</details>' : ocr) +
+(kk >= t.pages - 1 ? '<div class="gb-end"><b>🎉 "' + esc(t.title) + '" পড়া শেষ!</b><div class="row"><button class="btn warm" data-gbex="1">📝 এই টপিকের পরীক্ষা দাও</button>' + (nextT ? '<button class="btn" data-gbt="' + nextT.id + '">পরের টপিক: ' + esc(nextT.title) + ' →</button>' : '') + '</div></div>' : '') +
 (hasQ ? '<button class="btn sm ghost" id="gbPgQ" style="margin-top:10px">📝 শুধু এই পৃষ্ঠার প্রশ্ন দিয়ে পরীক্ষা</button>' : '');
 body.classList.toggle('nobn', !document.getElementById('gbOnlyEn').checked);
+const gx = body.querySelector('[data-gbex]'); if (gx) gx.onclick = () => document.getElementById('gbExam').scrollIntoView({ behavior: 'smooth', block: 'start' });
 const pq = document.getElementById('gbPgQ');
 if (pq) pq.onclick = () => pg.cl ? startList(pg.cl.m.map(m => Object.assign({}, m, { p: pg.p })), 'পৃষ্ঠা ' + (kk + 1)) : startList(pg.b.filter(b => !Array.isArray(b) && b.k != null).map(b => qsRaw && qsRaw[b.k]).filter(Boolean), 'পৃষ্ঠা ' + (kk + 1));
 };
@@ -4771,6 +5027,9 @@ else if (nav) requestAnimationFrame(() => { const el = P.querySelector('.gb-top'
 gkSave(id, p => { if (p.r.indexOf(kk) < 0) p.r.push(kk); p.last = kk; });
 if (!qsRaw) api('gramQs', id, true).then(x => { qsRaw = x; if (my === token) paint(); }).catch(() => {});
 const me = getMe();
+const fill = () => { if (!pg.cl || !SITE.aiOn || !gbMiss(pg.cl) || pg.filled) return; pg.filled = pg.fill = true; if (my === token) paint();
+api('gramFill', id, kk).then(cl => { pg.cl = cl; pg.fill = false; gkKeep(id, kk, pg); }).catch(() => { pg.fill = false; }).then(() => { if (my === token) { const y = window.scrollY; paint(); window.scrollTo(0, y); } }); };
+fill();
 if ((pg.src || pg.tidy) && !pg.cl && SITE.aiOn) {
 pg.clWait = true; paint();
 api('gramClean', id, kk).then(cl => { pg.cl = cl; pg.clWait = false; pg.clErr = ''; gkKeep(id, kk, pg); if (my === token) paint(); })

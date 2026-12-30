@@ -770,7 +770,12 @@ html.lite .typing i{animation-duration:1.2s!important;animation-iteration-count:
 /* ---------- teacher: 6 groups, then the pages of that group ---------- */
 .tgs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
 .tgb{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow);font-weight:700;cursor:pointer}
-.tgb i{font-style:normal;font-size:20px}.tgb.on{background:linear-gradient(135deg,var(--teal2),var(--deep));color:#fff;border-color:transparent}
+.tgb i{font-style:normal;font-size:20px;color:var(--tc,var(--teal2))}:where(html.dark) .tgb i{color:var(--tc,#6cc4d3)}
+/* item: colour-coded teacher groups (gochano + colour, matches the student home) */
+.tgs .tgb:nth-child(1){--tc:#0e8a7d}.tgs .tgb:nth-child(2){--tc:#2563eb}.tgs .tgb:nth-child(3){--tc:#e4572e}.tgs .tgb:nth-child(4){--tc:#7c3aed}.tgs .tgb:nth-child(5){--tc:#d08700}.tgs .tgb:nth-child(6){--tc:#0891b2}
+.tgb{border-top:3px solid var(--tc,var(--line))}
+.tgb.on{background:var(--tc,var(--teal2));color:#fff;border-color:transparent}
+.tgb.on i{color:#fff}
 .tgb u{position:absolute;top:-6px;right:-4px;min-width:24px;padding:0 6px;border-radius:12px;background:var(--stamp);color:#fff;font-size:13px;line-height:24px;text-decoration:none;text-align:center}
 @media(max-width:700px){.tgs{grid-template-columns:repeat(3,1fr)}.tgb{flex-direction:column;gap:0;min-height:62px;font-size:14px}}
 input[type=datetime-local]{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit}
@@ -838,6 +843,14 @@ input[type=datetime-local]{width:100%;min-height:48px;padding:10px 12px;border:1
 .mq-r{display:flex;align-items:center;gap:10px;padding:6px 0}.mq-r>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 
 .mb-d{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
+
+/* teacher control page: colour-banded labelled sections (gochano) */
+#ctlCard h3{margin:20px 0 6px;padding:9px 13px;border-radius:12px;border-left:5px solid var(--cc,var(--teal2));background:var(--ccb,rgba(14,138,125,.09));font-size:15px;font-weight:700}
+#ctlCard h3:nth-of-type(1){--cc:#0e8a7d;--ccb:rgba(14,138,125,.1)}
+#ctlCard h3:nth-of-type(2){--cc:#2563eb;--ccb:rgba(37,99,235,.1)}
+#ctlCard h3:nth-of-type(3){--cc:#7c3aed;--ccb:rgba(124,58,237,.1)}
+#ctlCard h3:nth-of-type(4){--cc:#e4572e;--ccb:rgba(228,87,46,.1)}
+#ctlCard h3:nth-of-type(5){--cc:#d08700;--ccb:rgba(208,135,0,.1)}
 html.dark{color-scheme:dark;--bg:#0b161a;--paper:#14242a;--ink:#e6eff1;--mute:#9db3b9;--line:#29404a;--tint:#1b343c;--okbg:#143326;--badbg:#3c1f1b;--blankbg:#382b12;--teal:#146575;--teal2:#2191a5;--ok:#2f9e68;--bad:#e8604a;--blank:#d99a2b;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -8px rgba(0,0,0,.5)}</style>
 </head>
 <body>
@@ -850,7 +863,7 @@ html.dark{color-scheme:dark;--bg:#0b161a;--paper:#14242a;--ink:#e6eff1;--mute:#9
 </a>
 <span class="sp"></span>
 <span id="modeSwitch" class="row hide"><button class="pill" data-mode="student">Student</button><button class="pill" data-mode="teacher">Teacher</button></span>
-<button class="pill dk-b" id="dkBtn" type="button" aria-label="ডার্ক মোড চালু বা বন্ধ" title="ডার্ক মোড">🌙</button><span id="snavTop" class="row snav-top hide" style="gap:8px"></span><button class="pill hide" id="logout">Log out</button>
+<button class="pill" id="navRefresh" type="button" aria-label="নতুন করে লোড" title="নতুন করে লোড (অ্যাপ ফ্রেশ)">🔄</button><button class="pill dk-b" id="dkBtn" type="button" aria-label="ডার্ক মোড চালু বা বন্ধ" title="ডার্ক মোড">🌙</button><span id="snavTop" class="row snav-top hide" style="gap:8px"></span><button class="pill hide" id="logout">Log out</button>
 </nav>
 <div id="heroBox"></div>
 </div>
@@ -1779,14 +1792,28 @@ function mbDraw(g, topics, home) {
     mbStart(sel, sel.length + ' টপিক মিশিয়ে', 'master_mix_' + sel.map(t => t.id).join('-').slice(0, 80), home);
   };
 }
+// gramQs returns MCQs as { q, o, a, ... } — the practice engine needs { q, opts, correct }, so convert (same mapping the grammar reader uses)
+function mbAnsIdx(a, opts) {
+  if (typeof a === 'number') return a;
+  const s = String(a == null ? '' : a).trim().toLowerCase();
+  if (/^[a-h]$/.test(s)) return s.charCodeAt(0) - 97;
+  const n = (opts || []).findIndex(o => String(o).trim().toLowerCase() === s);
+  return n;
+}
+function mbToQuiz(q) {
+  const opts = Array.isArray(q.o) ? q.o : Array.isArray(q.opts) ? q.opts : [];
+  const correct = mbAnsIdx(q.a != null ? q.a : q.correct, opts);
+  const exp = [q.w, q.bn ? 'অর্থ: ' + q.bn : '', q.s ? '(' + q.s + ')' : '', q.p ? 'বইয়ের পৃষ্ঠা ' + q.p : ''].filter(Boolean).join(' · ');
+  return { q: q.q, opts: opts, correct: correct, exp: exp || q.exp || '', bn: q.bn || '' };
+}
 // fetch the chosen topics' MCQs and open the usual practice setup (count + minutes)
 async function mbStart(topics, title, pid, home) {
-  const t = toast('🧩 প্রশ্ন আনছি…', 4000);
+  toast('🧩 প্রশ্ন আনছি…', 4000);
   let all = [];
   try { const parts = await Promise.all(topics.map(x => api('gramQs', x.id).catch(() => []))); parts.forEach(qs => { if (Array.isArray(qs)) all = all.concat(qs); }); }
   catch (e) { return toast(e.message); }
-  all = all.filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length >= 2);
-  if (!all.length) return toast('এই টপিকে কোনো MCQ পাওয়া গেল না।');
+  all = all.map(mbToQuiz).filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length >= 2 && q.correct >= 0 && q.correct < q.opts.length);
+  if (!all.length) return toast('এই টপিকে উত্তরসহ কোনো MCQ পাওয়া গেল না।');
   PRAC_FROM = 'master';
   practiceSetup({ id: pid, title: '📖 ' + title, qcount: all.length, subj: 'english', section: 'bcs' }, { questions: all }, { back: () => masterBook(home) });
 }
@@ -3182,7 +3209,7 @@ st.tr = st.sub = ''; st.sec = ''; my++;
 const last = store.get(sk, null);
 paint('sec', '🎯 কোন ক্লাসের Practice?', 'ক্লাস → বিষয় → অধ্যায়, তারপর কয়টা প্রশ্ন আর কত মিনিট তুমি ঠিক করবে।', o.up || null,
 (last && last.sec && last.sub && secOn(last.sec) ? '<button class="pf-last nav-ok" data-pfl="1"><span>↩</span><span><small>শেষবার যেখানে ছিলে</small><b>' + esc(secLabel(last.sec) + (last.tr ? ' · ' + trackName(last.tr) : '') + ' › ' + subRow(last.sub)[2]) + '</b></span><em>চালিয়ে যাও →</em></button>' : '') +
-'<div class="pf-secs">' + secs.map(([k, ic, l]) => '<button class="pf-sec qs-' + k + ' nav-ok" data-pfs="' + k + '"><i>' + ic + '</i><b>' + l + '</b><small>' + (n(k) ? bnNum(n(k)) + 'টি প্রশ্ন' : 'শীঘ্রই আসছে') + '</small></button>').join('') + '</div>');
+'<div class="pf-secs">' + secs.map(([k, ic, l]) => '<button class="pf-sec qs-' + k + ' nav-ok" data-pfs="' + k + '"><i>' + ic + '</i><b>' + l + '</b><small>' + (n(k) ? bnNum(n(k)) + 'টি প্রশ্ন' : 'এখনো প্রশ্ন নেই') + '</small></button>').join('') + '</div>');
 box.querySelectorAll('[data-pfs]').forEach(b => b.onclick = () => { st.sec = b.dataset.pfs; st.tr = ''; st.uni = ''; st.prog = ''; st.mode = ''; (st.sec === 'admission' ? trkPage() : st.sec === 'bcs' ? bcsProgPage() : subPage()); });
 const lb = box.querySelector('[data-pfl]'); if (lb) lb.onclick = () => { Object.assign(st, last); chPage(); };
 };
@@ -3205,7 +3232,7 @@ rows.forEach(r => { const u = uniKey(r[2]) || 'x'; if (!seen[u]) { seen[u] = 0; 
 const pref = ['Agri', 'JU', 'DU', 'RU', 'CU', 'SUST', 'GST'];
 order.sort((a, b) => { const ia = pref.indexOf(a), ib = pref.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (b === 'x') - (a === 'x'); });
 const total = rows.reduce((a, r) => a + r[4], 0);
-const btn = (u, cnt) => '<button class="uni nav-ok' + (u === 'x' ? ' x' : '') + '" data-pfun="' + u + '"><i>' + (u === 'x' ? '✳' : u === '*' ? '📚' : '🏛️') + '</i><span><b>' + esc(uniLabel(u)) + '</b><small>' + (cnt ? bnNum(cnt) + ' টি প্রশ্ন' : 'শীঘ্রই আসছে') + '</small></span></button>';
+const btn = (u, cnt) => '<button class="uni nav-ok' + (u === 'x' ? ' x' : '') + '" data-pfun="' + u + '"><i>' + (u === 'x' ? '✳' : u === '*' ? '📚' : '🏛️') + '</i><span><b>' + esc(uniLabel(u)) + '</b><small>' + (cnt ? bnNum(cnt) + ' টি প্রশ্ন' : 'এখনো প্রশ্ন নেই') + '</small></span></button>';
 paint('uni', secT() + ' · বিশ্ববিদ্যালয়', 'কোন বিশ্ববিদ্যালয়ের প্রশ্ন?', o.sec ? trkPage : trkPage,
 '<div class="unis">' + btn('*', total) + order.map(u => btn(u, seen[u])).join('') + '</div>' + (total ? '' : '<p class="notice" style="margin-top:12px">এই ভর্তি পরীক্ষায় শিক্ষক এখনো প্রশ্ন যোগ করেননি।</p>'), keep);
 box.querySelectorAll('[data-pfun]').forEach(b => b.onclick = () => { st.uni = b.dataset.pfun; subPage(); });
@@ -3219,7 +3246,7 @@ const seen = {}, order = [];
 // named programs first (alphabetical), "অন্যান্য" (untagged) last
 order.sort((a, b) => (a === 'x') - (b === 'x') || String(progLabel(a)).localeCompare(String(progLabel(b)), 'bn'));
 const total = (PROGrows || []).reduce((a, r) => a + r[2], 0);
-const btn = (p, cnt) => '<button class="uni nav-ok' + (p === 'x' ? ' x' : '') + '" data-pfpr="' + esc(p) + '"><i>' + (p === 'x' ? '✳' : p === '*' ? '📚' : '🎖️') + '</i><span><b>' + esc(progLabel(p)) + '</b><small>' + (cnt ? bnNum(cnt) + ' টি প্রশ্ন' : 'শীঘ্রই আসছে') + '</small></span></button>';
+const btn = (p, cnt) => '<button class="uni nav-ok' + (p === 'x' ? ' x' : '') + '" data-pfpr="' + esc(p) + '"><i>' + (p === 'x' ? '✳' : p === '*' ? '📚' : '🎖️') + '</i><span><b>' + esc(progLabel(p)) + '</b><small>' + (cnt ? bnNum(cnt) + ' টি প্রশ্ন' : 'এখনো প্রশ্ন নেই') + '</small></span></button>';
 const master = '<button class="uni nav-ok" data-pfmaster="1" style="border-color:var(--brand,#0e4d57)"><i>📖</i><span><b>Master বই</b><small>English/Bangla grammar — টপিক ধরে প্র্যাকটিস</small></span></button>';
 paint('prog', secT() + ' · প্রোগ্রাম', 'কোন প্রোগ্রাম? (P2A, Uttoron …) নাকি Master বই?', o.sec ? null : secPage,
 '<div class="unis">' + btn('*', total) + order.map(p => btn(p, seen[p])).join('') + master + '</div>', keep);
@@ -3231,7 +3258,7 @@ st.sub = ''; my++; if (!hasTr()) { st.tr = ''; st.uni = ''; } if (st.sec !== 'bc
 const adm = st.sec === 'admission', bcs = st.sec === 'bcs';
 const ks = trackSubs(secSubs(st.sec), st.tr).filter(k => k !== 'other' || subCountU('other')).sort((a, b) => !subCountU(a) - !subCountU(b));
 paint('sub', secT() + (adm && st.uni ? ' · ' + uniLabel(st.uni) : bcs && st.prog ? ' · ' + progLabel(st.prog) : '') + ' · বিষয়', 'কোন বিষয় Practice করবে?', adm ? uniPage : bcs ? bcsProgPage : (o.sec ? null : secPage),
-'<div class="qbsubs">' + ks.map(k => { const r = subRow(k), c = subCountU(k); return '<button class="qbsub sub-' + k + (c ? '' : ' soon') + '" data-pfu="' + k + '"><i>' + r[1] + '</i><b>' + esc(r[2]) + '</b><small>' + (c ? bnNum(c) + ' টি প্রশ্ন' : 'শীঘ্রই আসছে') + '</small></button>'; }).join('') + '</div>', keep);
+'<div class="qbsubs">' + ks.map(k => { const r = subRow(k), c = subCountU(k); return '<button class="qbsub sub-' + k + (c ? '' : ' soon') + '" data-pfu="' + k + '"><i>' + r[1] + '</i><b>' + esc(r[2]) + '</b><small>' + (c ? bnNum(c) + ' টি প্রশ্ন' : 'এখনো প্রশ্ন নেই') + '</small></button>'; }).join('') + '</div>', keep);
 box.querySelectorAll('[data-pfu]').forEach(b => b.onclick = () => { st.sub = b.dataset.pfu; (st.sec === 'admission' ? modePage() : chPage()); });
 };
 // admission step 4: Full (whole / by year) vs Chapter-wise
@@ -3284,7 +3311,7 @@ Object.keys(nm).forEach(k => { if (!hv.has(k) && !hn.has(nk(nm[k]))) chs.push({ 
 chs.sort((a, b) => (a.k === 'x') - (b.k === 'x') || +a.k - +b.k);
 if (!chs.length) { paint('ch', T1, secT(), chBack, names[want] ? '<div class="card empty">এই বিষয়ে এখনো প্রশ্ন যোগ হয়নি। শিক্ষক যোগ করলে অধ্যায়গুলো এখানে দেখবে।</div>' : '<div class="card"><div class="skel"></div></div>', true); return; }
 const dm = cxDone(), pid = k => 'cx_' + want + '_' + k, dn = chs.filter(c => dm[pid(c.k)]).length;
-const card = c => { if (!c.qs.length && canAi(c.k)) return '<button class="pf-ch pf-ai" data-pfai="' + c.k + '"><span class="pf-n">' + bnNum(c.k) + '</span><span class="pf-t"><b>' + esc(chTitle(c)) + '</b><small>অধ্যায় ' + bnNum(c.k) + ' · চাপলে 🤖 AI প্রশ্ন বানাবে</small></span><span class="pf-go">›</span></button>'; if (!c.qs.length) return '<button class="pf-ch soon" disabled><span class="pf-n">' + bnNum(c.k) + '</span><span class="pf-t"><b>' + esc(chTitle(c)) + '</b><small>অধ্যায় ' + bnNum(c.k) + ' · প্রশ্ন শীঘ্রই আসছে</small></span></button>'; const d = dm[pid(c.k)]; return '<button class="pf-ch' + (d ? ' done' : '') + '" data-pfc="' + c.k + '"><span class="pf-n">' + (d ? '✓' : c.k === 'x' ? '✳' : c.k === 'all' ? '📚' : bnNum(c.pp === 2 && c.no ? c.no : c.k)) + '</span><span class="pf-t"><b>' + esc(chTitle(c)) + '</b><small>' + (c.k !== 'x' && c.k !== 'all' ? 'অধ্যায় ' + bnNum(c.k) + ' · ' : '') + bnNum(c.qs.length) + 'টি প্রশ্ন' + (d ? ' · <em>✓ Done · সেরা ' + bnNum(Math.round(d.b)) + '%</em>' : '') + '</small>' + (d ? '<span class="pf-m"><i style="width:' + Math.min(100, d.b) + '%"></i></span>' : '') + '</span><span class="pf-go">›</span></button>'; };
+const card = c => { if (!c.qs.length && canAi(c.k)) return '<button class="pf-ch pf-ai" data-pfai="' + c.k + '"><span class="pf-n">' + bnNum(c.k) + '</span><span class="pf-t"><b>' + esc(chTitle(c)) + '</b><small>অধ্যায় ' + bnNum(c.k) + ' · চাপলে 🤖 AI প্রশ্ন বানাবে</small></span><span class="pf-go">›</span></button>'; if (!c.qs.length) return '<button class="pf-ch soon" disabled><span class="pf-n">' + bnNum(c.k) + '</span><span class="pf-t"><b>' + esc(chTitle(c)) + '</b><small>অধ্যায় ' + bnNum(c.k) + ' · প্রশ্ন এখনো প্রশ্ন নেই</small></span></button>'; const d = dm[pid(c.k)]; return '<button class="pf-ch' + (d ? ' done' : '') + '" data-pfc="' + c.k + '"><span class="pf-n">' + (d ? '✓' : c.k === 'x' ? '✳' : c.k === 'all' ? '📚' : bnNum(c.pp === 2 && c.no ? c.no : c.k)) + '</span><span class="pf-t"><b>' + esc(chTitle(c)) + '</b><small>' + (c.k !== 'x' && c.k !== 'all' ? 'অধ্যায় ' + bnNum(c.k) + ' · ' : '') + bnNum(c.qs.length) + 'টি প্রশ্ন' + (d ? ' · <em>✓ Done · সেরা ' + bnNum(Math.round(d.b)) + '%</em>' : '') + '</small>' + (d ? '<span class="pf-m"><i style="width:' + Math.min(100, d.b) + '%"></i></span>' : '') + '</span><span class="pf-go">›</span></button>'; };
 paint('ch', T1, secT() + ' · ' + bnNum(dn) + ' / ' + bnNum(full) + ' অধ্যায় শেষ', chBack,
 '<div class="pf-bar"><i style="width:' + (full ? Math.round(dn * 100 / full) : 0) + '%"></i></div>' + byPaper(chs, card) + (L.length ? '<div class="pf-chs" style="margin-top:12px">' + card({ k: 'all', name: 'পুরো বিষয় (সব অধ্যায় মিশিয়ে)', qs: L }) + '</div>' : ''), true);
 box.querySelectorAll('[data-pfai]').forEach(b => b.onclick = () => makePage(chs.find(c => c.k === b.dataset.pfai), pid(b.dataset.pfai)));
@@ -3438,7 +3465,7 @@ const secs = only ? '' : '<div class="sects" id="qsects">' + SECTIONS.filter(([k
 if (sel === 'admission') getUnis().then(ch => { if (ch && my === loadN && !sub && w('qbRoot')) draw(true); });
 if (sel === 'bcs') getProgs().then(ch => { if (ch && my === loadN && !sub && w('qbRoot')) draw(true); });
 if (askUni()) {
-const b = (k, ic, t, s, c) => '<button class="uni nav-ok' + (k.length > 1 || k === '*' ? '' : ' x') + '" data-un="' + esc(k) + '"' + (c ? '' : ' disabled') + '><i>' + ic + '</i><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span><em>' + (c ? bnNum(c) + ' টি' : 'শীঘ্রই') + '</em></button>';
+const b = (k, ic, t, s, c) => '<button class="uni nav-ok' + (k.length > 1 || k === '*' ? '' : ' x') + '" data-un="' + esc(k) + '"' + (c ? '' : ' disabled') + '><i>' + ic + '</i><span><b>' + esc(t) + '</b><small>' + esc(s) + '</small></span><em>' + (c ? bnNum(c) + ' টি' : 'এখনো নেই') + '</em></button>';
 if (sel === 'bcs') {
 const n = {}; (progs || []).forEach(r => { const u = progKeyB(r[0]) || 'x'; n[u] = (n[u] || 0) + r[2]; });
 const names = Object.keys(n).filter(u => u !== 'x').sort((a, c) => String(a).localeCompare(String(c), 'bn')), all = Object.values(n).reduce((a, c) => a + c, 0);
@@ -3455,7 +3482,7 @@ const askTr = sel === 'admission' && !trk, uc = {}; if (uni) { if (sel === 'bcs'
 const cntS = k => uni ? uc[k] || 0 : cnt(sel, k), ks = trackSubs(secSubs(sel), trk).filter(k => k !== 'other' || cntS('other')).sort((a, b) => !cntS(a) - !cntS(b));
 app.innerHTML = '<div class="lift" id="qbRoot">' + secs + ((trk || (sel === 'bcs' && uni)) ? head(T, 'বিষয় বাছাই করো', sel === 'bcs' ? '← প্রোগ্রাম বদলাও' : uni ? '← বিশ্ববিদ্যালয় বদলাও' : '← ভর্তি পরীক্ষা বদলাও') : '<div class="sec"><h2>' + esc(o[2]) + ' প্রশ্ন ব্যাংক · ' + (askTr ? 'কোন ভর্তি পরীক্ষা?' : 'বিষয় বাছাই করো') + '</h2></div>') +
 (askTr ? '<div class="pf-secs three">' + TRACKS.map(([k, ic, l, s]) => '<button class="pf-sec tr-' + k + ' nav-ok" data-tr="' + k + '"><i>' + ic + '</i><b>' + l + '</b><small>' + s + '</small></button>').join('') + '</div>'
-: '<div class="qbsubs">' + ks.map(k => { const r = subRow(k), n = cntS(k); return '<button class="qbsub sub-' + k + '" data-sub="' + k + '"' + (n ? '' : ' disabled') + '><i>' + r[1] + '</i><b>' + esc(r[2]) + '</b><small>' + (n ? bnNum(n) + ' টি প্রশ্ন' : 'শীঘ্রই আসছে') + '</small></button>'; }).join('') + '</div>') + '</div>';
+: '<div class="qbsubs">' + ks.map(k => { const r = subRow(k), n = cntS(k); return '<button class="qbsub sub-' + k + '" data-sub="' + k + '"' + (n ? '' : ' disabled') + '><i>' + r[1] + '</i><b>' + esc(r[2]) + '</b><small>' + (n ? bnNum(n) + ' টি প্রশ্ন' : 'এখনো প্রশ্ন নেই') + '</small></button>'; }).join('') + '</div>') + '</div>';
 if (w('qbUp')) w('qbUp').onclick = up;
 if (w('qsects')) w('qsects').onclick = e => { const b = e.target.closest('[data-sec]'); if (b) { sel = b.dataset.sec; sub = ''; trk = ''; uni = ''; keep(); draw(true); } };
 app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { trk = b.dataset.tr; uni = ''; keep(); draw(); });
@@ -5841,7 +5868,8 @@ if (m === 'student') { const me = getMe(); if (me && me.roll && me.token) bootP.
 }
 modeSwitch.onclick = e => { const b = e.target.closest('[data-mode]'); if (b) { if (!LIVE && !REMOTE) location.hash = b.dataset.mode; go(b.dataset.mode); } };
 { const b = document.getElementById('dkBtn'), H = document.documentElement, draw = () => { b.textContent = H.classList.contains('dark') ? '☀️' : '🌙'; };
-if (mode === 'teacher') { b.remove(); H.classList.remove('dark'); } else { draw(); b.onclick = () => { store.set('dark', H.classList.toggle('dark')); draw(); toast(H.classList.contains('dark') ? '🌙 ডার্ক মোড চালু' : '☀️ লাইট মোড চালু'); }; } }
+if (mode === 'teacher') { b.remove(); H.classList.remove('dark'); } else { draw(); b.onclick = () => { store.set('dark', H.classList.toggle('dark')); draw(); toast(H.classList.contains('dark') ? '🌙 ডার্ক মোড চালু' : '☀️ লাইট মোড চালু'); }; } 
+{ const rb = document.getElementById('navRefresh'); if (rb) rb.onclick = () => appRefresh(rb); } }
 document.getElementById('home').onclick = e => { e.preventDefault(); if (cleanupExam && examLeave) return examLeave(); go(mode); };
 ['snavTop', 'snavBot'].forEach(i => document.getElementById(i).onclick = e => { const b = e.target.closest('[data-nav]'); if (b) navGo(b.dataset.nav); });
 document.getElementById('logout').onclick = () => { PW = ''; ss.del('pw'); go('teacher'); };

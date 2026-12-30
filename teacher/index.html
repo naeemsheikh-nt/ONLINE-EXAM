@@ -851,6 +851,22 @@ input[type=datetime-local]{width:100%;min-height:48px;padding:10px 12px;border:1
 #ctlCard h3:nth-of-type(3){--cc:#7c3aed;--ccb:rgba(124,58,237,.1)}
 #ctlCard h3:nth-of-type(4){--cc:#e4572e;--ccb:rgba(228,87,46,.1)}
 #ctlCard h3:nth-of-type(5){--cc:#d08700;--ccb:rgba(208,135,0,.1)}
+
+/* প্রশ্নের নিচে বাংলা (AI) */
+.qbn-row{margin:-2px 0 10px}
+.qbn{border:1px dashed #9ec6c0;background:#eef7f5;color:#0e6b63;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}:where(html.dark) .qbn{background:#1c3b34;color:#a6f2ec}
+.qbn:disabled{opacity:.6;cursor:wait}
+.qbn-row.done .qbn{display:none}
+.qbn-box{margin-top:6px;padding:8px 12px;border-radius:0 10px 10px 0;border-left:4px solid #0f8a7d;background:#eafaf7;color:#0b4f48;font-size:15px;white-space:pre-wrap}:where(html.dark) .qbn-box{background:#193e37;color:#a6f2ea}
+.qbn-err{margin-top:6px;padding:6px 10px;border-radius:8px;background:var(--badbg);color:var(--bad);font-size:14px}:where(html.dark) .qbn-err{color:#ff9a87}
+
+/* ক্লাস রুটিন card */
+.routine-card{margin:18px 0 0;border-left:6px solid #2563eb}
+.routine-card h3{margin-bottom:6px}
+.rt-it{padding:10px 0;border-bottom:1px dashed var(--line)}
+.rt-it:last-child{border-bottom:0}
+.rt-when{font-weight:700;color:#2563eb;font-size:14px;margin-bottom:2px}
+.rt-tx{white-space:pre-wrap;line-height:1.7}
 html.dark{color-scheme:dark;--bg:#0b161a;--paper:#14242a;--ink:#e6eff1;--mute:#9db3b9;--line:#29404a;--tint:#1b343c;--okbg:#143326;--badbg:#3c1f1b;--blankbg:#382b12;--teal:#146575;--teal2:#2191a5;--ok:#2f9e68;--bad:#e8604a;--blank:#d99a2b;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -8px rgba(0,0,0,.5)}</style>
 </head>
 <body>
@@ -1100,12 +1116,13 @@ setPdfMeta: (pw, id, m) => { const d = auth(pw); const p = d.pdfs.find(x => x.id
 deletePdf: (pw, id) => { const d = auth(pw); d.pdfs = d.pdfs.filter(p => p.id !== id); save(d); return true; },
 genPdfQuestions: (pw, id, n, append) => { const d = auth(pw); const p = d.pdfs.find(x => x.id === id); if (!d.aiKey) throw new Error('AI is not set up yet. Ask your teacher.'); const add = Array.from({ length: Math.min(n, 12) }, (_, i) => ({ q: 'ডেমো প্রশ্ন ' + (i + 1) + ': ' + p.title + ' থেকে?', opts: ['উত্তর ক', 'উত্তর খ', 'উত্তর গ', 'উত্তর ঘ'], correct: i % 4, exp: 'ডেমো ব্যাখ্যা।', type: 'mcq', marks: 1 })); p.qs = (append ? p.qs : []).concat(add); save(d); return { added: add.length, total: p.qs.length, questions: p.qs, fresh: add, subj: p.subj || '', chapter: p.chapter || '' }; },
 saveNotices: (pw, list) => { const d = auth(pw); d.site.notices = list; save(d); return list; },
+saveRoutine: (pw, list) => { const d = auth(pw); d.site.routine = list; save(d); return list; },
 getMerit: (id, roll) => { const d = load(); const x = d.exams.find(e => e.id === id); if (!x || !x.showResult) return { top: [], rank: 0, of: 0 }; roll = String(roll || '').toLowerCase(); const all = d.results.filter(r => r.examId === id && r.checked).sort((a, b) => b.score - a.score || a.time - b.time); const mine = all.find(r => r.roll.toLowerCase() === roll); return { top: all.slice(0, 10).map(r => ({ name: r.name, score: r.score, total: r.total, percent: r.percent, me: !!roll && r.roll.toLowerCase() === roll })), rank: mine ? 1 + all.filter(r => r.score > mine.score).length : 0, of: all.length }; },
-listCourses: () => { const d = load(); return (d.courses || []).filter(c => c.open).map(c => { const n = {}, subs = new Set(); c.items.forEach(it => { n[it.type] = (n[it.type] || 0) + 1; if (it.subj) subs.add(it.subj); }); return { id: c.id, title: c.title, section: c.section, subj: c.subj, desc: c.desc, free: !!c.free, count: c.items.length, n, subs: [...subs] }; }).reverse(); },
+listCourses: () => { const d = load(); return (d.courses || []).filter(c => c.open).map(c => { const n = {}, subs = new Set(); c.items.forEach(it => { n[it.type] = (n[it.type] || 0) + 1; if (it.subj) subs.add(it.subj); }); return { id: c.id, title: c.title, section: c.section, subj: c.subj, board: c.board || '', desc: c.desc, free: !!c.free, count: c.items.length, n, subs: [...subs] }; }).reverse(); },
 getCourse: (id, roll, token, code) => { const d = load(); const c = (d.courses || []).find(x => x.id === id && x.open); if (!c) throw new Error('কোর্সটি পাওয়া যায়নি বা বন্ধ আছে।'); const key = String(roll || '').toLowerCase(); c.allowed = c.allowed || [];
 if (!c.free) { if (!key) throw new Error('LOCKED'); if (!c.allowed.includes(key)) { code = String(code || '').trim().toUpperCase(); if (!code) throw new Error('LOCKED'); if (code !== String(c.code || '').toUpperCase()) throw new Error('কোডটি ভুল। শিক্ষকের কাছ থেকে সঠিক কোড নাও।'); c.allowed.push(key); save(d); } }
-return { id: c.id, title: c.title, section: c.section, subj: c.subj, desc: c.desc, items: c.items.map(it => { const o = Object.assign({}, it); if (it.type === 'exam') { const x = d.exams.find(e => e.id === it.examId); o.title = o.title || (x ? x.title : 'Exam'); o.ready = !!(x && x.open); o.count = x ? x.questions.length : 0; o.minutes = x ? x.minutes : 0; } if (it.type === 'pdf') { const p = (d.pdfs || []).find(e => e.id === it.pdfId); o.title = o.title || (p ? p.title : 'PDF'); o.fileId = p ? p.fileId : ''; o.ready = !!p; } return o; }) }; },
-saveCourse: (pw, c) => { const d = auth(pw); if (!String(c.title || '').trim()) throw new Error('কোর্সের নাম লিখুন।'); d.courses = d.courses || []; let o = d.courses.find(x => x.id === c.id); const v = { title: c.title.trim(), section: c.section || '', subj: c.subj || '', desc: c.desc || '', open: !!c.open, free: !!c.free, code: String(c.code || '').toUpperCase() || Math.random().toString(36).slice(2, 8).toUpperCase(), allowed: c.allowed || (o ? o.allowed : []) || [], items: c.items || [] }; if (o) Object.assign(o, v); else { o = Object.assign({ id: 'c' + Date.now(), created: Date.now() }, v); d.courses.push(o); } save(d); return o.id; },
+return { id: c.id, title: c.title, section: c.section, subj: c.subj, board: c.board || '', desc: c.desc, items: c.items.map(it => { const o = Object.assign({}, it); if (it.type === 'exam') { const x = d.exams.find(e => e.id === it.examId); o.title = o.title || (x ? x.title : 'Exam'); o.ready = !!(x && x.open); o.count = x ? x.questions.length : 0; o.minutes = x ? x.minutes : 0; } if (it.type === 'pdf') { const p = (d.pdfs || []).find(e => e.id === it.pdfId); o.title = o.title || (p ? p.title : 'PDF'); o.fileId = p ? p.fileId : ''; o.ready = !!p; } return o; }) }; },
+saveCourse: (pw, c) => { const d = auth(pw); if (!String(c.title || '').trim()) throw new Error('কোর্সের নাম লিখুন।'); d.courses = d.courses || []; let o = d.courses.find(x => x.id === c.id); const v = { title: c.title.trim(), section: c.section || '', subj: c.subj || '', board: c.board || '', desc: c.desc || '', open: !!c.open, free: !!c.free, code: String(c.code || '').toUpperCase() || Math.random().toString(36).slice(2, 8).toUpperCase(), allowed: c.allowed || (o ? o.allowed : []) || [], items: c.items || [] }; if (o) Object.assign(o, v); else { o = Object.assign({ id: 'c' + Date.now(), created: Date.now() }, v); d.courses.push(o); } save(d); return o.id; },
 deleteCourse: (pw, id) => { const d = auth(pw); d.courses = (d.courses || []).filter(c => c.id !== id); save(d); return true; },
 guardianView: (roll, pin) => { const s = (load().students || []).find(x => x.roll.toLowerCase() === String(roll).trim().toLowerCase()); if (!s || s.pin !== pin) throw new Error('রোল বা PIN ভুল। Student এর প্রোফাইলের রোল আর PIN দিন।'); const o = Object.assign({}, s); delete o.pin; return { student: o, results: DEMO.getMyResults(s.roll, 'tk_' + s.roll + s.pin) }; },
 englishAI: (kind, topic, level) => { const d = load(); if (!d.aiKey) throw new Error('AI এখন চালু নেই। শিক্ষককে বলো।'); if (kind === 'lines') return { lines: String(topic).split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 20).map(en => ({ en, pron: '(ডেমো উচ্চারণ) ' + en.split(' ').slice(0, 3).join(' '), bn: '(ডেমো অনুবাদ) ' + en })), words: [{ w: 'education', pron: 'এডুকেশন', bn: 'শিক্ষা' }] }; if (kind === 'check') { const o = JSON.parse(topic); return { score: 7, praise: 'ভালো চেষ্টা! (ডেমো)', corrected: o.text.replace(/\bgo\b/, 'went'), better: 'Yesterday I went to school and met my friend.', tips: 'Past time হলে verb এর past form লেখো।', mistakes: [{ wrong: 'go', right: 'went', why: 'Yesterday থাকায় past tense হবে।' }] }; } if (kind === 'quiz') return [0, 1, 2, 3, 4, 5].map(i => ({ q: 'Demo (' + topic + ') ' + (i + 1) + ': He ___ to school every day.', opts: ['go', 'goes', 'going', 'gone'], correct: 1, exp: 'Present indefinite, third person singular হলে verb এর সাথে s/es যোগ হয়।', type: 'mcq', marks: 1 })); return { title: 'The Kind Boy (demo)', titleBn: 'দয়ালু ছেলে', moral: 'দয়া সবসময় ফিরে আসে।', lines: [{ en: 'Rafi lived in a small village.', bn: 'রাফি একটি ছোট গ্রামে থাকত।' }, { en: 'Every morning he fed the birds.', bn: 'প্রতিদিন সকালে সে পাখিদের খাওয়াত।' }, { en: 'One day a bird brought him a seed.', bn: 'একদিন একটি পাখি তাকে একটি বীজ এনে দিল।' }], words: [{ w: 'village', bn: 'গ্রাম' }, { w: 'seed', bn: 'বীজ' }] }; },
@@ -1879,6 +1896,30 @@ async function cleanupPurge(id) {
   m.querySelector('#no').onclick = closeModal;
   m.querySelector('#yes').onclick = async () => { const dpw = (m.querySelector('#dpw').value || '').trim(); if (dpw.length < 4) return toast('পাসওয়ার্ড অন্তত ৪ অক্ষর দাও'); const y = m.querySelector('#yes'); y.disabled = true; try { if (setNew) await api('setDeletePw', PW, dpw); await api('archPurge', PW, dpw, id); closeModal(); toast('🗑 স্থায়ীভাবে মোছা হয়েছে'); cleanupArchive(); cleanupCard(); } catch (e) { y.disabled = false; toast(e.message); } };
 }
+/* ===== "প্রশ্নের নিচে বাংলা": AI টোকা দিয়ে প্রশ্নটা সহজ বাংলায় বোঝায় (একবার আনলে ফোনে save থাকে) ===== */
+function qbnHash(t) { let h = 0, s = String(t || ''); for (let i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return (h >>> 0).toString(36); }
+function qbnBtn() { return '<div class="qbn-row"><button type="button" class="qbn" data-qbn="1">🔤 বাংলায় বুঝি</button><div class="qbn-out"></div></div>'; }
+function qbnShow(out, row, txt) { out.innerHTML = '<div class="qbn-box">🔤 ' + esc(txt) + '</div>'; if (row) row.classList.add('done'); }
+async function qbnRun(btn) {
+  const row = btn.closest('.qbn-row'), out = row && row.querySelector('.qbn-out'), cont = row && row.parentElement;
+  const tEl = cont && cont.querySelector('.txt'), qt = tEl ? tEl.textContent.trim() : '';
+  if (!out || !qt) return;
+  const key = 'qbn_' + qbnHash(qt), cached = store.get(key, null);
+  if (cached) return qbnShow(out, row, cached);
+  const me = getMe(), old = btn.textContent;
+  btn.disabled = true; btn.textContent = '⏳ অনুবাদ হচ্ছে…';
+  try {
+    const prompt = 'নিচের প্রশ্নটা সহজ সরল বাংলায় বুঝিয়ে দাও — প্রশ্নটা আসলে কী জানতে চাইছে শুধু সেটা, ১-২ লাইনে। উত্তর বা অপশন বলবে না, বাড়তি কিছু লিখবে না।\n\nপ্রশ্ন: ' + qt;
+    const a = await api('askAI', prompt, [], me.roll || '', me.token || '');
+    const txt = String(a || '').trim();
+    if (!txt) throw new Error('বাংলা আনা গেল না, আবার চেষ্টা করো।');
+    store.set(key, txt); qbnShow(out, row, txt);
+  } catch (e) {
+    out.innerHTML = '<div class="qbn-err">' + esc(e.message || 'AI এখন পাওয়া যাচ্ছে না।') + '</div>';
+    btn.disabled = false; btn.textContent = old;
+  }
+}
+if (!window.__qbnBoot) { window.__qbnBoot = 1; document.addEventListener('click', function (e) { const b = e.target.closest('.qbn'); if (b) { e.preventDefault(); qbnRun(b); } }); }
 let NAV_ON = 'home';
 const NAV_ITEMS = () => [['home', '🏠', 'Home'], F().courseOn ? ['course', '🎓', 'Course'] : null, F().pdfOn ? ['pdf', '📚', 'PDF'] : null, F().pdfOn || F().qbOn ? ['practice', '🎯', 'Practice'] : null, F().qbOn ? ['qbank', '🗂', 'প্রশ্ন ব্যাংক'] : null, F().engOn ? ['english', '🔤', 'English'] : null, ['teacher', '👨‍🏫', 'Teacher'], ['profile', '👤', getMe().name ? getMe().name.split(/\s+/)[0] : 'Profile']].filter(Boolean);
 const CRUMB_L = { offline: '📱 ফোনে রাখো', course: '🎓 অনলাইন কোর্স', pdf: '📚 PDF ও প্রশ্ন', practice: '🎯 প্র্যাকটিস', qbank: '🗂 প্রশ্ন ব্যাংক', english: '🔤 English শিখি', profile: '👤 প্রোফাইল', study: '📅 রুটিন ও গাইড', memo: '🧠 মনে রাখার ছন্দ', guardian: '👪 অভিভাবক' };
@@ -2433,11 +2474,12 @@ const meCard = me.name && me.roll
 ? '<div class="card me">' + avHtml(me.avatar, me.name) + '<div class="who"><span class="small mute">তোমার প্রোফাইল</span><b>' + esc(me.name) + '</b><span class="small mute">Roll ' + esc(me.roll) + (me.cls ? ' · ' + esc(me.cls) : '') + (me.profile ? ' · ✓ Profile' : '') + '</span></div><div class="row"><button class="btn sm ghost" id="myProf">আমার প্রোফাইল</button><button class="btn sm ghost" id="chMe">অন্য রোল</button></div></div>'
 : '<form class="card" id="meF"><h3 style="margin-bottom:4px">তোমার নাম আর রোল লেখো</h3><p class="small mute" style="margin:0 0 14px">একবার লিখলেই হবে, এই ফোন/কম্পিউটারে মনে থাকবে। পরের পরীক্ষায় আর লিখতে হবে না।</p><div class="f2"><div><label for="sName">Your name</label><input type="text" id="sName" autocomplete="name" placeholder="তোমার নাম"></div>' +
 '<div><label for="sRoll">Roll / ID</label><input type="text" id="sRoll" placeholder="e.g. 101"></div></div><div class="row" style="margin-top:14px"><button class="btn">Save ✓</button><button type="button" class="btn ghost" id="myProf">প্রোফাইল / লগইন (optional)</button></div></form>';
+function routineHtml() { const r = SITE.routine || []; if (!r.length) return ''; return '<div class="card routine-card"><h3>📅 ক্লাস রুটিন</h3>' + r.map(function (x) { return '<div class="rt-it">' + (x.when ? '<div class="rt-when">🗓 ' + esc(x.when) + '</div>' : '') + '<div class="rt-tx">' + esc(x.text) + '</div></div>'; }).join('') + '</div>'; }
 const notices = (SITE.notices || []).length ? '<div class="card notices"><h3>📢 নোটিশ বোর্ড</h3>' + SITE.notices.map(n => '<div class="nitem"><span class="small mute">' + esc(fmtTime(n.time)) + '</span><div>' + esc(n.text) + '</div></div>').join('') + '</div>' : '';
 // চলমান পরীক্ষা sits high on the page (right after the welcome card) so students see exams first
 const examsBlock = '<button class="card exam-entry" id="examsEntry"><span class="ee-ic">📝</span><span class="ee-tx"><b>চলমান পরীক্ষা</b><span class="small mute">' + exams.length + ' টি পরীক্ষা চালু আছে · দেখতে চাপো</span></span><span class="ee-go">পরীক্ষা দাও →</span></button>';
 const run = runLive();
-app.innerHTML = '<div class="lift home7">' + runCard(run) + notices + locNoteHtml() + (me.name && me.roll ? '' : welcome) + meCard + quoteHtml() + examsBlock + leadHomeHtml() + qbHomeHtml() + (me.name && me.roll ? todayCardHtml(me, exams.length) : '') + toolsHtml() +
+app.innerHTML = '<div class="lift home7">' + runCard(run) + notices + locNoteHtml() + routineHtml() + (me.name && me.roll ? '' : welcome) + meCard + quoteHtml() + examsBlock + leadHomeHtml() + qbHomeHtml() + (me.name && me.roll ? todayCardHtml(me, exams.length) : '') + toolsHtml() +
 '<div class="sec" id="resSec"><h2>📊 আমার রেজাল্ট</h2></div><div class="card">' + (me.roll ? '<div id="lookOut"><p class="mute small">Loading…</p></div>'
 : '<p class="small mute" style="margin:0 0 12px">লিখিত উত্তর শিক্ষক পরে দেখবেন। Write your roll to see your marks.</p><form class="linkbox" id="lookF"><input type="text" id="lookRoll" placeholder="Your roll / ID" aria-label="Your roll"><button class="btn ghost">Show my marks</button></form><div id="lookOut"></div>') + '</div>' +
 teacherAbout() + installBar() + '</div>';
@@ -2774,7 +2816,7 @@ if (sent) return; stopAll(); cleanupExam = null; bar.remove(); showNav(true);
 if (local) { store.del(key); (local.back || pdfLibrary)(); return; }
 const j = pack(); subPut(j); store.del(key); subLater(j); studentHome(); toast('পরীক্ষা থেকে বের হয়েছো। উত্তর জমা হচ্ছে…');
 });
-app.innerHTML = '<div class="paper"><div class="notice" style="margin-bottom:16px">Stay on this page until you submit. Leaving the exam page is recorded for your teacher.' + (local ? '' : '<br>📞 কল এলে সমস্যা নেই: কথা শেষে অ্যাপে ফিরে এলেই পরীক্ষা এখানেই পাবে। শুধু সময় চলতে থাকবে।') + '</div>' + (ex.lock ? '<div class="notice" style="margin-bottom:16px;background:var(--blankbg);color:var(--blank)">🔒 সাবধানে উত্তর দাও: একবার কোনো অপশনে টিক দিলে সেটা আর বদলানো যাবে না।</div>' : '') + (ex.neg > 0 ? '<div class="notice err" style="margin-bottom:16px">⚠ প্রতিটি ভুল MCQ উত্তরে ' + num(ex.neg) + ' মার্ক কাটা যাবে। নিশ্চিত না হলে খালি রাখো।</div>' : '') + st.order.map((i, pos) => [ex.questions[i], i, pos]).map(([q, i, pos]) => '<div class="q" id="q' + i + '"><div class="num">Question ' + (pos + 1) + ' of ' + ex.questions.length + ' · ' + num(qMarks(q)) + (qMarks(q) === 1 ? ' mark' : ' marks') + (isW(q) ? ' · written' : '') + '</div><div class="txt">' + esc(q.q) + '</div>' + (SITE.aiOn && !isW(q) ? '<div class="qfx-row"><button type="button" class="qfx" data-qf="' + i + '">🤖 প্রশ্ন ভুল মনে হচ্ছে?</button><div class="qfx-out" id="qfx' + i + '"></div></div>' : '') +
+app.innerHTML = '<div class="paper"><div class="notice" style="margin-bottom:16px">Stay on this page until you submit. Leaving the exam page is recorded for your teacher.' + (local ? '' : '<br>📞 কল এলে সমস্যা নেই: কথা শেষে অ্যাপে ফিরে এলেই পরীক্ষা এখানেই পাবে। শুধু সময় চলতে থাকবে।') + '</div>' + (ex.lock ? '<div class="notice" style="margin-bottom:16px;background:var(--blankbg);color:var(--blank)">🔒 সাবধানে উত্তর দাও: একবার কোনো অপশনে টিক দিলে সেটা আর বদলানো যাবে না।</div>' : '') + (ex.neg > 0 ? '<div class="notice err" style="margin-bottom:16px">⚠ প্রতিটি ভুল MCQ উত্তরে ' + num(ex.neg) + ' মার্ক কাটা যাবে। নিশ্চিত না হলে খালি রাখো।</div>' : '') + st.order.map((i, pos) => [ex.questions[i], i, pos]).map(([q, i, pos]) => '<div class="q" id="q' + i + '"><div class="num">Question ' + (pos + 1) + ' of ' + ex.questions.length + ' · ' + num(qMarks(q)) + (qMarks(q) === 1 ? ' mark' : ' marks') + (isW(q) ? ' · written' : '') + '</div><div class="txt">' + esc(q.q) + '</div>' + (SITE.aiOn && !isW(q) ? qbnBtn() : '') + (SITE.aiOn && !isW(q) ? '<div class="qfx-row"><button type="button" class="qfx" data-qf="' + i + '">🤖 প্রশ্ন ভুল মনে হচ্ছে?</button><div class="qfx-out" id="qfx' + i + '"></div></div>' : '') +
 (isW(q) ? '<textarea class="wans" data-w="' + i + '" placeholder="Write your answer here">' + esc(st.ans[i] || '') + '</textarea>'
 : st.opt[i].map((j, k) => '<button class="opt" data-q="' + i + '" data-o="' + j + '"><span class="bub">' + LETTERS[k] + '</span><span>' + esc(q.opts[j]) + '</span></button>').join('')) + '</div>').join('') +
 '<div class="card"><h3>Done?</h3><div class="dots" id="dots"></div><button class="btn warm" id="submit" style="width:100%">Submit answers</button></div></div>';
@@ -2883,7 +2925,7 @@ const head = s === 'ok' ? '<span class="tag open">✓ সঠিক · Correct</s
 const exp = q.exp ? '<div class="exp"><b>💡 ' + (isW(q) ? 'নমুনা উত্তর / ব্যাখ্যা' : 'ব্যাখ্যা · Explanation') + '</b>' + esc(q.exp) + '</div>'
 : (!isW(q) && (s === 'bad' || s === 'blank') && ex.practice && canExplain(q.id)) ? '<div class="exp wait" data-qe="' + i + '"><b>💡 ব্যাখ্যা · Explanation</b><span class="mute">🤖 AI ব্যাখ্যা লিখছে…</span></div>'
 : (!isW(q) && (s === 'bad' || s === 'blank') && autoOn) ? '<div class="exp wait" data-ae="' + i + '"><b>💡 ব্যাখ্যা · Explanation</b><span class="mute">🤖 AI ব্যাখ্যা লিখছে…</span></div>' : '';
-return '<div class="q ' + s + '" data-s="' + s + '"><div class="num">প্রশ্ন ' + (i + 1) + ' · ' + num(qMarks(q)) + (qMarks(q) === 1 ? ' mark ' : ' marks ') + head + '</div><div class="txt">' + esc(q.q) + '</div>' +
+return '<div class="q ' + s + '" data-s="' + s + '"><div class="num">প্রশ্ন ' + (i + 1) + ' · ' + num(qMarks(q)) + (qMarks(q) === 1 ? ' mark ' : ' marks ') + head + '</div><div class="txt">' + esc(q.q) + '</div>' + (SITE.aiOn && !isW(q) ? qbnBtn() : '') +
 (isW(q) ? '<div class="ansbox">' + (String(q.chosen || '').trim() ? esc(q.chosen) : '<span class="mute">কিছু লেখোনি · No answer written</span>') + '</div>'
 : q.opts.map((o, j) => { const c = j === q.correct ? (s === 'blank' ? 'want' : 'right') : j === q.chosen ? 'wrong' : '';
 const lb = j === q.correct ? '<span class="lbl" style="color:var(--ok)">✓ সঠিক উত্তর</span>' : j === q.chosen ? '<span class="lbl" style="color:var(--bad)">তোমার উত্তর</span>' : '';
@@ -3297,12 +3339,16 @@ const nts = SITE.notices || [];
 const nb = '<div class="card" style="margin-bottom:20px"><h3 style="margin-bottom:8px">📢 নোটিশ বোর্ড (হোম পেজে দেখাবে)</h3>' + nts.map((n, i) => '<div class="nitem row" style="justify-content:space-between"><div style="flex:1"><span class="small mute">' + esc(fmtTime(n.time)) + '</span><div>' + esc(n.text) + '</div></div><button class="btn sm danger" data-ndel="' + i + '">Delete</button></div>').join('') +
 '<form class="linkbox" id="ntF" style="margin-top:10px"><input type="text" id="ntT" placeholder="e.g. শুক্রবার রাত ৮টায় Chemistry মডেল টেস্ট হবে"><button class="btn">নোটিশ দাও</button></form></div>';
 const saveN = async list => { try { SITE.notices = await api('saveNotices', PW, list); toast('নোটিশ আপডেট হয়েছে'); paneExams(); } catch (er) { toast(er.message); } };
+const rts = SITE.routine || [];
+const rb = '<div class="card" style="margin-bottom:20px"><h3 style="margin-bottom:8px">📅 ক্লাস রুটিন (হোম পেজে দেখাবে)</h3>' + rts.map(function (r, i) { return '<div class="nitem row" style="justify-content:space-between"><div style="flex:1">' + (r.when ? '<div class="small mute">🗓 ' + esc(r.when) + '</div>' : '') + '<div style="white-space:pre-wrap">' + esc(r.text) + '</div></div><button class="btn sm danger" data-rdel="' + i + '">Delete</button></div>'; }).join('') + '<form id="rtF" style="margin-top:10px"><input type="text" id="rtW" placeholder="কখন? যেমন: ২৫-২৬ তারিখ, সকাল ১০টা পর্যন্ত" style="margin-bottom:8px"><textarea id="rtT" rows="3" placeholder="কী কী ক্লাস? প্রতি লাইনে একটা — যেমন: BCS — ২ ক্লাস, Computer Operator — ২, English Grammar — ২"></textarea><button class="btn" style="margin-top:8px">রুটিন যোগ করো</button></form></div>';
+const saveR = async list => { try { SITE.routine = await api('saveRoutine', PW, list); toast('রুটিন আপডেট হয়েছে'); paneExams(); } catch (er) { toast(er.message); } };
 setTimeout(() => {
 const f = document.getElementById('ntF'); if (!f) return;
 f.onsubmit = e => { e.preventDefault(); const t = document.getElementById('ntT').value.trim(); if (t) saveN([{ text: t, time: Date.now() }].concat(nts)); };
 document.querySelectorAll('[data-ndel]').forEach(b => b.onclick = ev => { ev.stopPropagation(); saveN(nts.filter((_, k) => k !== +b.dataset.ndel)); });
+const rf = document.getElementById('rtF'); if (rf) { rf.onsubmit = e => { e.preventDefault(); const w = document.getElementById('rtW').value.trim(), t = document.getElementById('rtT').value.trim(); if (w || t) saveR([{ when: w, text: t, time: Date.now() }].concat(rts)); }; document.querySelectorAll('[data-rdel]').forEach(b => b.onclick = ev => { ev.stopPropagation(); saveR(rts.filter((_, k) => k !== +b.dataset.rdel)); }); }
 });
-link += nb;
+link += nb; link += rb;
 if (!d.exams.length) { pane.innerHTML = link + '<div class="card empty"><h3>No exams yet</h3><p>Create your first exam and add questions.</p><button class="btn" id="mk">+ New exam</button></div>'; }
 else pane.innerHTML = link + '<div class="grid">' + d.exams.slice().sort((a, b) => b.created - a.created).map(x => { const s = examStats(x);
 return '<div class="card exam-card"><div class="row" style="justify-content:space-between"><span class="row" style="gap:6px"><span class="tag sect-' + secKey(x.section) + '">' + esc(secLabel(x.section)) + '</span><span class="tag sub-' + subKey(x.subj) + '">' + esc(subLabel(x.subj)) + '</span>' + (x.subject ? '<span class="tag">' + esc(x.subject) + '</span>' : '') + '</span><span class="tag ' + (x.open && !exSoon(x) && !exOver(x) ? 'open' : 'closed') + '">' + (!x.open ? 'Closed' : exSoon(x) ? '⏳ সময় হলে খুলবে' : exOver(x) ? 'সময় শেষ' : 'Open') + '</span></div><h3>' + esc(x.title) + '</h3>' +
@@ -4480,7 +4526,7 @@ practiceSetup({ id: pg === '0' || !whole ? 'qb_' + sel + '_' + sub + '_' + pg : 
 };
 const L5 = 'কখগঘঙচ';
 const card = (x, i) => '<div class="card qbq" data-id="' + esc(x.id) + '"><div class="row" style="gap:6px;align-items:center"><b class="qbn">' + bnNum(i + 1) + '.</b>' + (x.ch && pg === 'all' ? '<span class="tag chtag' + (x.ch === '0' ? ' whole' : '') + '">' + qbChLabel(x.ch, x.chname) + '</span>' : '') + (x.board || x.year ? '<span class="tag">' + esc([x.board, x.year].filter(Boolean).join(' ')) + '</span>' : '') + '<span class="tag">' + (QB_SRC[x.src] || '') + '</span><button class="qbmk' + (marks.has(x.id) ? ' on' : '') + '" data-mk="' + esc(x.id) + '" title="সেভ">🔖</button></div>' +
-'<div class="txt">' + esc(x.q) + '</div><div class="qbo">' + x.opts.map((o, k) => '<button class="qbopt" data-k="' + k + '"><i>' + L5[k] + '</i>' + esc(o) + '</button>').join('') + '</div>' +
+'<div class="txt">' + esc(x.q) + '</div>' + (SITE.aiOn ? qbnBtn() : '') + '<div class="qbo">' + x.opts.map((o, k) => '<button class="qbopt" data-k="' + k + '"><i>' + L5[k] + '</i>' + esc(o) + '</button>').join('') + '</div>' +
 '<button class="linkbtn small" data-show="1">👁 উত্তর দেখো</button>' + (SITE.aiOn ? '<div class="qfx-row" style="margin:6px 0"><button class="qfx" data-qfx="1">🤖 AI · প্রশ্ন ভুল? ঠিক করো</button><div class="qfx-out"></div></div>' : '') + '<div class="exp hide"><b>✓ সঠিক উত্তর: ' + L5[x.correct] + ') ' + esc(x.opts[x.correct] || '') + '</b><div class="qexp">' + (x.exp ? esc(x.exp) : '') + '</div>' + (x.from ? '<div class="small mute">উৎস: ' + esc(x.from) + '</div>' : '') + '</div></div>';
 const drawList = () => {
 const f = filtered(), n = w('qn'), box = w('qlist'), my = ++drawN; if (!box) return; if (n) n.textContent = bnNum(f.length) + ' টি প্রশ্ন';
@@ -5209,12 +5255,17 @@ stopTimer(); await siteReady; paintNav('course');
 if (!F().courseOn) { slimHero(); app.innerHTML = '<div class="lift card empty">কোর্স সেকশন এখন বন্ধ।</div>'; return; }
 hero('🎓 অনলাইন কোর্স', 'SSC, HSC, Admission আর BCS এর আলাদা কোর্স। কোর্সে ঢুকে আগে দেখে নাও ভেতরে কী আছে, তারপর শিক্ষকের কোড দিয়ে খোলো। ক্লাস দেখো, নোট পড়ো, পরীক্ষা দাও।', false);
 const cached = store.get('courses', null);
-let sel = cResume ? 'practice' : store.get('csect', 'all'); if (sel === 'practice' && !cResume) sel = 'all';
+let sel = cResume ? 'practice' : store.get('csect', 'all'); if (sel === 'practice' && !cResume) sel = 'all'; let bsel = store.get('cboard', '__all');
 const paint = list => {
 COURSES = list.filter(c => secOn(secKey(c.section)));
 const counts = {}; COURSES.forEach(c => { const k = secKey(c.section); counts[k] = (counts[k] || 0) + 1; });
 if (sel !== 'all' && sel !== 'practice' && !counts[sel]) sel = 'all';
-const shown = COURSES.filter(c => sel === 'all' || secKey(c.section) === sel), mine = store.get('cmine', []);
+let shown = COURSES.filter(c => sel === 'all' || secKey(c.section) === sel); const mine = store.get('cmine', []);
+const boardable = (sel === 'bcs' || sel === 'admission'); const bmap = {};
+if (boardable) shown.forEach(c => { const k = (c.board || '').trim() || '__'; bmap[k] = (bmap[k] || 0) + 1; });
+const bkeys = Object.keys(bmap).filter(k => k !== '__').sort((a, c) => String(a).localeCompare(String(c), 'bn'));
+const ball = Object.keys(bmap).reduce((a, k) => a + bmap[k], 0);
+if (boardable) { if (bsel !== '__all' && !bmap[bsel]) bsel = '__all'; if (bsel !== '__all') shown = shown.filter(c => ((c.board || '').trim() || '__') === bsel); } else bsel = '__all';
 const prOn = F().qbOn; if (sel === 'practice' && (!prOn || cLocked())) sel = 'all';
 if (sel === 'practice') {
 const rs = cResume; cResume = false; slimHero(); app.innerHTML = '<div class="lift"><div id="cPrac"></div></div>';
@@ -5222,6 +5273,7 @@ return pracFlow(document.getElementById('cPrac'), { key: 'cp', resume: rs, home:
 }
 app.innerHTML = '<div class="lift">' + contCourseHtml() + '<div class="sects" id="csects">' + [['all', '🎓', 'সব কোর্স', COURSES.length]].concat(SECTIONS.filter(([k]) => secOn(k) && (k !== 'other' || counts.other)).map(([k, ic, l]) => [k, ic, l, counts[k] || 0])).map(([k, ic, l, n]) => '<button class="sect sect-' + k + (sel === k ? ' on' : '') + '" data-cs="' + k + '"><i>' + ic + '</i><span><b>' + l + '</b><small>' + n + ' টি কোর্স</small></span></button>').join('') +
 (prOn ? '<button class="sect sect-prac' + (sel === 'practice' ? ' on' : '') + '" data-cs="practice"><i>🎯</i><span><b>Practice</b><small>অধ্যায় ধরে পরীক্ষা</small></span></button>' : '') + '</div>' +
+(boardable && bkeys.length ? '<div class="sects" id="cboards" style="margin-top:-8px">' + [['__all', '📚', 'সব', ball]].concat(bkeys.map(k => [k, sel === 'bcs' ? '🎖️' : '🏛', k, bmap[k]])).concat(bmap['__'] ? [['__', '✳', 'অন্যান্য', bmap['__']]] : []).map(function (x) { return '<button class="sect sect-' + sel + (bsel === x[0] ? ' on' : '') + '" data-cb="' + esc(x[0]) + '"><i>' + x[1] + '</i><span><b>' + esc(x[2]) + '</b><small>' + x[3] + ' টি কোর্স</small></span></button>'; }).join('') + '</div>' : '') +
 (shown.length ? '<div class="grid">' + shown.map(c => {
 const n = c.n || {}, open = c.free ? !cLocked() : mine.includes(c.id), p = coursePct(c.id, c.count), ci = COURSES.indexOf(c) % C_PAL.length, sb = (c.subs || [])[0], sic = (SUBJECTS.find(x => x[0] === subKey(sb || '')) || [])[1];
 return '<div class="card exam-card course-card cc-col' + (open ? '' : ' locked') + '" style="--cc:' + C_PAL[ci][0] + ';--cc2:' + C_PAL[ci][1] + '"><div class="cbanner"><span class="cb-i">' + (sic || C_EMO[ci]) + '</span>' + (open && p ? '<span class="cb-p">' + p + '%</span>' : '') + (p >= 100 ? '<span class="cb-p">🏆</span>' : '') + '</div><div class="row" style="gap:6px"><span class="tag sect-' + secKey(c.section) + '">' + esc(secLabel(c.section)) + '</span>' + (c.free && open ? '<span class="tag open">ফ্রি</span>' : open ? '<span class="tag open">🔓 তোমার</span>' : '<span class="tag closed">🔒 কোড লাগবে</span>') + '</div><h3>' + esc(c.title) + '</h3>' +
@@ -5231,7 +5283,8 @@ return '<div class="card exam-card course-card cc-col' + (open ? '' : ' locked')
 (open ? '<div><div class="meter"><i style="width:' + p + '%;background:var(--ok)"></i></div><div class="small mute" style="margin-top:4px">' + p + '% শেষ করেছো</div></div>' : '') +
 '<button class="btn' + (open ? '' : ' warm') + '" data-copen="' + esc(c.id) + '">' + (open ? (p ? 'চালিয়ে যাও →' : 'কোর্স শুরু করো →') : '👀 ভেতরে দেখো') + '</button></div>';
 }).join('') + '</div>' : '<div class="card empty">' + (COURSES.length ? 'এই সেকশনে এখনো কোর্স নেই।' : 'এখনো কোনো কোর্স নেই। শিক্ষক কোর্স চালু করলে এখানে দেখা যাবে।') + '</div>') + '</div>';
-app.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { if (b.dataset.cs === 'practice' && cLocked()) return askCode(null); sel = b.dataset.cs; if (sel !== 'practice') store.set('csect', sel); paint(list); if (sel === 'practice') toTop(); });
+app.querySelectorAll('[data-cs]').forEach(b => b.onclick = () => { if (b.dataset.cs === 'practice' && cLocked()) return askCode(null); sel = b.dataset.cs; if (sel !== 'practice') store.set('csect', sel); bsel = '__all'; store.set('cboard', '__all'); paint(list); if (sel === 'practice') toTop(); });
+app.querySelectorAll('[data-cb]').forEach(b => b.onclick = () => { bsel = b.dataset.cb; store.set('cboard', bsel); paint(list); });
 wireTools(app); app.querySelectorAll('[data-copen]').forEach(b => b.onclick = () => openCourse(COURSES.find(c => c.id === b.dataset.copen)));
 };
 if (cached) paint(cached); else app.innerHTML = '<div class="lift"><div class="card empty">Loading…</div></div>';
@@ -5451,7 +5504,7 @@ const itemHtml = (it, i) => it.type === 'mod' ? modHtml(it, i) : '<div class="qe
 pane.innerHTML = '<div class="card" style="margin-bottom:18px"><div class="row" style="justify-content:space-between"><h2>' + (c.id ? 'কোর্স এডিট' : 'নতুন কোর্স') + '</h2><button class="btn ghost sm" id="cCancel">← ফিরে যাও</button></div>' +
 '<p class="notice" style="margin:10px 0 0">🚀 ৩ ধাপে কোর্স চালু: <b>১)</b> নাম আর সেকশন দিন → <b>২)</b> নিচে মডিউল আর ক্লাস যোগ করুন (বা ⚡ তৈরি কাঠামো) → <b>৩)</b> একদম নিচে <b>🚀 চালু করো ও Save</b> চাপুন।</p>' +
 '<div class="f2" style="margin-top:12px"><div><label for="cT">কোর্সের নাম</label><input type="text" id="cT" data-ck="title" value="' + esc(c.title) + '" placeholder="যেমন: HSC Physics 1st Paper ক্র্যাশ কোর্স"></div><div><label for="cSec">Section</label><select id="cSec" data-ck="section">' + SECTIONS.map(([k, ic, l]) => '<option value="' + k + '"' + (secKey(c.section) === k ? ' selected' : '') + '>' + ic + ' ' + l + '</option>').join('') + '</select></div>' +
-'<div><label for="cSub">বিষয়</label><select id="cSub" data-ck="subj">' + subOptions(secKey(c.section), secSubs(secKey(c.section)).includes(subKey(c.subj)) ? subKey(c.subj) : secSubs(secKey(c.section))[0]) + '</select></div><div style="align-self:end"><label class="switch"><input type="checkbox" data-ck="open"' + (c.open ? ' checked' : '') + '> Student দের জন্য চালু</label></div></div>' +
+'<div><label for="cSub">বিষয়</label><select id="cSub" data-ck="subj">' + subOptions(secKey(c.section), secSubs(secKey(c.section)).includes(subKey(c.subj)) ? subKey(c.subj) : secSubs(secKey(c.section))[0]) + '</select></div>' + ((secKey(c.section) === 'bcs' || secKey(c.section) === 'admission') ? '<div><label for="cBoard">' + (secKey(c.section) === 'bcs' ? '🎖️ কোন প্রোগ্রাম? (P2A / Uttoron)' : '🏛 কোন বিশ্ববিদ্যালয়? (DU / RU …)') + '</label><input type="text" id="cBoard" data-ck="board" value="' + esc(c.board || '') + '" placeholder="' + (secKey(c.section) === 'bcs' ? 'P2A, Uttoron …' : 'DU, RU, GST …') + '"></div>' : '') + '<div style="align-self:end"><label class="switch"><input type="checkbox" data-ck="open"' + (c.open ? ' checked' : '') + '> Student দের জন্য চালু</label></div></div>' +
 '<label for="cD">বিবরণ</label><textarea id="cD" rows="3" data-ck="desc" placeholder="কোর্সে কী কী আছে, কাদের জন্য">' + esc(c.desc) + '</textarea></div>' +
 '<div class="card" style="margin-bottom:18px"><h3>🔒 কে কোর্সটা দেখতে পারবে</h3><p class="small mute" style="margin:4px 0 10px">কোর্স লক থাকে। Student আপনার দেওয়া কোড লিখলে, অথবা আপনি তার রোল নিচে যোগ করলে, তবেই খুলবে।</p>' +
 '<label class="switch"><input type="checkbox" data-ck="free"' + (c.free ? ' checked' : '') + '> 🆓 ফ্রি কোর্স (সবাই কোড ছাড়া দেখবে)</label>' +

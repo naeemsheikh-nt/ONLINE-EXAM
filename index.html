@@ -1110,8 +1110,8 @@ qbFromPdf: (pw, id, m) => { const p = (load().pdfs || []).find(x => x.id === id)
 qbAI: (pw, m) => DEMO.qbAdd(pw, Object.assign({}, m, { src: 'ai' }), DEMO.aiMakeQuestions(pw, { topic: m.topic || (m.subjLabel + ' ' + (m.chapter ? 'অধ্যায় ' + m.chapter : '')), n: m.n })),
 listPdfs: () => (load().pdfs || []).map(p => ({ id: p.id, title: p.title, section: p.section, subj: p.subj, fileId: p.fileId, size: p.size, created: p.created, qcount: (p.qs || []).length, chapter: p.chapter || '' })),
 getPdfQuestions: id => { const p = (load().pdfs || []).find(x => x.id === id); if (!p) throw new Error('PDF not found.'); if (!(p.qs || []).length) throw new Error('এই PDF এর জন্য এখনো প্রশ্ন তৈরি হয়নি। শিক্ষককে বলো।'); return { pdf: p, questions: p.qs }; },
-uploadPdf: (pw, m) => { const d = auth(pw); d.pdfs = d.pdfs || []; d.pdfs.unshift({ id: 'p' + Date.now(), title: m.title || m.name, section: m.section, subj: m.subj, chapter: m.chapter || '', fileId: 'demo', size: Math.round(m.data.length * 0.75), created: Date.now(), qs: [] }); save(d); return d.pdfs[0].id; },
-addPdfLink: (pw, m) => { const d = auth(pw); if (!/[-\w]{25,}/.test(m.link)) throw new Error('This is not a Google Drive link.'); d.pdfs.unshift({ id: 'p' + Date.now(), title: m.title || 'PDF', section: m.section, subj: m.subj, fileId: m.link.match(/[-\w]{25,}/)[0], size: 0, created: Date.now(), qs: [] }); save(d); return true; },
+uploadPdf: (pw, m) => { const d = auth(pw); d.pdfs = d.pdfs || []; d.pdfs.unshift({ id: 'p' + Date.now(), title: m.title || m.name, section: m.section, subj: m.subj, board: m.board || '', chapter: m.chapter || '', fileId: 'demo', size: Math.round(m.data.length * 0.75), created: Date.now(), qs: [] }); save(d); return d.pdfs[0].id; },
+addPdfLink: (pw, m) => { const d = auth(pw); if (!/[-\w]{25,}/.test(m.link)) throw new Error('This is not a Google Drive link.'); d.pdfs.unshift({ id: 'p' + Date.now(), title: m.title || 'PDF', section: m.section, subj: m.subj, board: m.board || '', fileId: m.link.match(/[-\w]{25,}/)[0], size: 0, created: Date.now(), qs: [] }); save(d); return true; },
 setPdfMeta: (pw, id, m) => { const d = auth(pw); const p = d.pdfs.find(x => x.id === id); Object.assign(p, { title: m.title || p.title, section: m.section || p.section, subj: m.subj || p.subj }); if ('chapter' in m) p.chapter = m.chapter; save(d); return true; },
 deletePdf: (pw, id) => { const d = auth(pw); d.pdfs = d.pdfs.filter(p => p.id !== id); save(d); return true; },
 genPdfQuestions: (pw, id, n, append) => { const d = auth(pw); const p = d.pdfs.find(x => x.id === id); if (!d.aiKey) throw new Error('AI is not set up yet. Ask your teacher.'); const add = Array.from({ length: Math.min(n, 12) }, (_, i) => ({ q: 'ডেমো প্রশ্ন ' + (i + 1) + ': ' + p.title + ' থেকে?', opts: ['উত্তর ক', 'উত্তর খ', 'উত্তর গ', 'উত্তর ঘ'], correct: i % 4, exp: 'ডেমো ব্যাখ্যা।', type: 'mcq', marks: 1 })); p.qs = (append ? p.qs : []).concat(add); save(d); return { added: add.length, total: p.qs.length, questions: p.qs, fresh: add, subj: p.subj || '', chapter: p.chapter || '' }; },
@@ -3132,9 +3132,9 @@ const cachedP = store.get('pdfs', null), keep = l => l.filter(p => secOn(secKey(
 const freshP = api('listPdfs').then(l => { store.set('pdfs', l); return l; });
 if (cachedP) { pdfs = keep(cachedP); freshP.then(l => { if (NAV_ON === 'pdf' && JSON.stringify(l) !== JSON.stringify(cachedP) && document.getElementById('pq') && !document.getElementById('pq').value && !(document.getElementById('mpF') && document.getElementById('mpF').files.length) && !(document.getElementById('mpOut') && document.getElementById('mpOut').innerHTML)) pdfLibrary(); }).catch(() => {}); }
 else { try { pdfs = keep(await freshP); } catch (e) { app.innerHTML = '<div class="lift notice err">' + esc(e.message) + '</div>'; return; } }
-let sel = store.get('psect', 'all'), sub = store.get('psub', 'all');
+let sel = store.get('psect', 'all'), sub = store.get('psub', 'all'), board = store.get('pboard', '__all');
 let qq = '';
-app.innerHTML = '<div class="lift">' + myPdfCard() + '<div class="sects" id="psects"></div><div class="subs" id="psubs"></div><input type="search" id="pq" placeholder="🔍 PDF খুঁজো (নাম লিখো)…" style="margin-bottom:16px"><div id="pbox"></div></div>';
+app.innerHTML = '<div class="lift">' + myPdfCard() + '<div class="sects" id="psects"></div><div class="sects" id="pboards"></div><div class="subs" id="psubs"></div><input type="search" id="pq" placeholder="🔍 PDF খুঁজো (নাম লিখো)…" style="margin-bottom:16px"><div id="pbox"></div></div>';
 document.getElementById('pq').oninput = e => { qq = e.target.value.trim().toLowerCase(); draw(); };
 wireMyPdf();
 const draw = () => {
@@ -3142,7 +3142,11 @@ const counts = {}; pdfs.forEach(p => { const k = secKey(p.section); counts[k] = 
 if (sel !== 'all' && !SECTIONS.some(([k]) => k === sel)) sel = 'all';
 document.getElementById('psects').innerHTML = [['all', '📚', 'সব PDF', pdfs.length]].concat(SECTIONS.filter(([k]) => secOn(k) && (k !== 'other' || counts.other)).map(([k, ic, l]) => [k, ic, l, counts[k] || 0]))
 .map(([k, ic, l, n]) => '<button class="sect sect-' + k + (sel === k ? ' on' : '') + '" data-sec="' + k + '"><i>' + ic + '</i><span><b>' + l + '</b><small>' + n + ' টি PDF</small></span></button>').join('');
-const inSec = pdfs.filter(p => sel === 'all' || secKey(p.section) === sel);
+let inSec = pdfs.filter(p => sel === 'all' || secKey(p.section) === sel);
+const boardable = sel === 'bcs' || sel === 'admission', bm = {};
+if (boardable) inSec.forEach(p => { const k = (p.board || '').trim() || '__'; bm[k] = (bm[k] || 0) + 1; });
+const bks = Object.keys(bm).filter(k => k !== '__').sort((a, c) => String(a).localeCompare(String(c), 'bn')), pbE = document.getElementById('pboards'), allN = inSec.length;
+if (boardable && bks.length) { if (board !== '__all' && !bm[board]) board = '__all'; pbE.innerHTML = '<span class="subs-h">' + (sel === 'bcs' ? 'প্রোগ্রাম:' : 'বিশ্ববিদ্যালয়:') + '</span>' + [['__all', 'সব', allN]].concat(bks.map(k => [k, k, bm[k]])).concat(bm['__'] ? [['__', 'অন্যান্য', bm['__']]] : []).map(function (x) { return '<button class="subc' + (board === x[0] ? ' on' : '') + '" data-pb="' + esc(x[0]) + '">' + esc(x[1]) + ' <small>' + x[2] + '</small></button>'; }).join(''); if (board !== '__all') inSec = inSec.filter(p => ((p.board || '').trim() || '__') === board); } else { board = '__all'; pbE.innerHTML = ''; }
 const sc = {}; inSec.forEach(p => { let k = subKey(p.subj); if (!secSubs(sel).includes(k)) k = 'other'; sc[k] = (sc[k] || 0) + 1; });
 if (sub !== 'all' && !sc[sub]) sub = 'all';
 document.getElementById('psubs').innerHTML = '<span class="subs-h">' + (sel === 'all' ? 'বিষয়:' : esc(secLabel(sel)) + ' › বিষয়:') + '</span>' + [['all', '✨', 'সব বিষয়', inSec.length]].concat(SUBJECTS.filter(([k]) => secSubs(sel).includes(k) && (k !== 'other' || sc.other) && (sel !== 'all' || sc[k])).map(([k, ic, l]) => [k, ic, l, sc[k] || 0]))
@@ -3156,7 +3160,8 @@ document.getElementById('pbox').innerHTML = list.length ? (sub === 'all' ? group
 : '<div class="card empty">' + (pdfs.length ? 'এই সেকশন/বিষয়ে এখনো কোনো PDF নেই।' : 'শিক্ষক এখনো কোনো PDF দেননি।') + '</div>';
 };
 draw();
-document.getElementById('psects').onclick = e => { const b = e.target.closest('[data-sec]'); if (b) { sel = b.dataset.sec; sub = 'all'; store.set('psect', sel); store.set('psub', sub); draw(); } };
+document.getElementById('psects').onclick = e => { const b = e.target.closest('[data-sec]'); if (b) { sel = b.dataset.sec; sub = 'all'; board = '__all'; store.set('psect', sel); store.set('psub', sub); store.set('pboard', board); draw(); } };
+document.getElementById('pboards').onclick = e => { const b = e.target.closest('[data-pb]'); if (b) { board = b.dataset.pb; store.set('pboard', board); draw(); } };
 document.getElementById('psubs').onclick = e => { const b = e.target.closest('[data-sub]'); if (b) { sub = b.dataset.sub; store.set('psub', sub); draw(); } };
 document.getElementById('pbox').onclick = async e => {
 const b = e.target.closest('[data-prac]'); if (b) { PRAC_FROM = 'pdf'; return practiceSetup(pdfs.find(p => p.id === b.dataset.prac)); }
